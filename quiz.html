@@ -1,0 +1,48 @@
+<section id="on-tap" aria-labelledby="quiz-heading">
+  <div class="cx-heading"><h2 id="quiz-heading">Ôn tập code lõi</h2><span class="cx-kicker">500 câu · 5 thành viên</span></div>
+  <p class="lede">Chọn tên và tự trả lời trước khi xem lời giải. Mỗi chủ đề có 8 tình huống Java, 1 câu về API và 1 câu truy vết đến SQL.</p>
+  <div id="q-people" class="q-people" role="group" aria-label="Bộ câu hỏi theo tên"></div>
+  <div class="q-filters">
+    <label>Tìm trong bộ câu hỏi<input id="q-find" placeholder="Mã câu, tên hàm, nghiệp vụ…" type="search" autocomplete="off"></label>
+    <label>Chủ đề<select id="q-topic"></select></label>
+    <label>Trạng thái<select id="q-state"><option value="">Tất cả</option><option value="new">Chưa học</option><option value="review">Cần ôn</option><option value="known">Đã nhớ</option></select></label>
+    <button id="q-random">Câu ngẫu nhiên</button>
+  </div>
+  <div class="q-layout">
+    <article class="q-card" id="q-reader" aria-labelledby="q-prompt">
+      <div id="q-body">
+        <div class="q-meta"><span id="q-number"></span><span id="q-category"></span><span id="q-mark"></span></div>
+        <div id="q-title"></div>
+        <h3 id="q-prompt" tabindex="-1" aria-live="polite"></h3>
+        <label id="q-thought">Câu trả lời của bạn <small>(tùy chọn, chỉ giữ khi đang mở trang)</small>
+          <textarea id="q-answer" rows="2" placeholder="Thử giải thích điều kiện, dữ liệu đầu vào và kết quả…" spellcheck="false"></textarea>
+        </label>
+        <div class="q-controls">
+          <button id="q-reveal" class="q-primary" aria-expanded="false" aria-controls="q-solution">Xem đáp án</button>
+          <button id="q-trace">Sơ đồ 3D của chủ đề ↗</button>
+        </div>
+        <div id="q-solution" hidden>
+          <strong>Đáp án và giải thích</strong>
+          <p id="q-explanation"></p>
+          <pre id="q-snippet"></pre>
+          <details id="q-links" open><summary>Đối chiếu mã nguồn</summary><div id="q-refs"></div></details>
+          <div class="q-controls"><button id="q-review">Cần ôn</button><button id="q-known">✓ Đã nhớ</button><button id="q-clear">Bỏ đánh dấu</button></div>
+        </div>
+        <div class="q-controls q-bottom">
+          <button id="q-prev">← Trước</button><span id="q-position"></span><button id="q-next">Tiếp →</button>
+        </div>
+      </div>
+      <div id="q-empty" hidden><h3>Không có câu phù hợp</h3><p>Thử đổi từ khóa, chủ đề hoặc trạng thái.</p><button id="q-reset">Xem lại cả bộ</button></div>
+    </article>
+    <aside class="q-index">
+      <div class="cx-pair"><h3 id="q-person"></h3><strong id="q-percent"></strong></div>
+      <progress max="100" id="q-progress" aria-label="Số câu đã nhớ"></progress>
+      <div id="q-totals"></div>
+      <div class="cx-pair q-sub"><b id="q-count"></b><button id="q-all">Xem cả bộ</button></div>
+      <div id="q-grid" aria-label="Chọn số câu hỏi"></div>
+      <details id="q-list"><summary>Danh sách câu theo chủ đề</summary><div id="q-questions"></div></details>
+    </aside>
+  </div>
+  <p id="q-live" role="status"></p>
+  <p class="q-help" id="q-help">Tiến độ tự đánh giá được lưu riêng cho từng người trong trình duyệt này. Bấm số câu để chuyển nhanh. Chọn một trạng thái để luyện lại các câu cùng nhóm.</p>
+</section>

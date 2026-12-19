@@ -1,0 +1,48 @@
+<section id="hoc-code" aria-labelledby="code-heading">
+  <div id="quiz-return" hidden></div><div class="cx-heading"><h2 id="code-heading">Học bằng code</h2><span id="cx-rev"></span></div>
+  <p class="lede">Bấm từng khối để xem hàm gọi, dữ liệu và dòng mã. Sơ đồ phân tích mã nguồn tĩnh. Chọn nhánh để xem một cách xử lý khác.</p>
+  <div class="cx-controls">
+    <label>Tìm trong mã<input id="cx-find" type="search" placeholder="Ví dụ OrderRepo.save, đơn hàng, staff_id…" autocomplete="off"></label>
+    <label>Thành viên<select id="cx-member"><option value="">Cả nhóm</option></select></label>
+    <label>Nguồn<select id="cx-kind"><option value="">Tất cả</option><option value="screen">Màn hình</option><option value="api">API</option><option value="job">Tác vụ nền</option><option value="sql">Bảng SQL</option></select></label>
+    <label><span id="cx-count">Điểm vào</span><select id="cx-lesson"></select></label>
+  </div>
+  <div class="cx-quick" id="cx-quick" aria-label="Bài học gợi ý"></div>
+  <div id="cx-empty" hidden>Chưa tìm thấy luồng tương ứng. <button type="button">Xóa bộ lọc</button></div>
+  <div id="cx-main">
+    <div class="cx-paths">
+      <label id="cx-http-label">Thao tác và API<select id="cx-http"></select></label>
+      <label id="cx-branch-label">Nhánh cần theo dõi<select id="cx-branch"></select></label>
+    </div>
+    <div class="cx-work">
+      <div class="cx-space">
+        <div class="cx-top"><div><span class="cx-over" id="cx-over"></span><h3 id="cx-title"></h3></div>
+          <button id="cx-reset" title="Khôi phục góc nhìn">Đặt lại góc</button></div>
+        <div id="cx-stage">
+          <svg id="cx-scene" aria-label="Mô hình 3D đường đi của mã nguồn" role="group"></svg>
+        </div>
+        <div class="cx-transport">
+          <button id="cx-play">▶ Tự chạy</button><button id="cx-prev" aria-label="Bước trước">←</button>
+          <span id="cx-step"></span><button id="cx-next" aria-label="Bước tiếp theo">→</button>
+          <span class="cx-tip">Kéo để xoay</span><button id="cx-left" aria-label="Xoay trái">↶</button><button id="cx-right" aria-label="Xoay phải">↷</button>
+        </div>
+      </div>
+      <article id="cx-inspect" aria-live="polite"></article>
+    </div>
+    <div id="cx-notes"></div>
+    <div class="cx-more">
+      <details id="cx-points"><summary id="cx-points-label">Đọc code theo dòng</summary><div id="cx-samples"></div></details>
+      <details open><summary>Đường gọi và vị trí từng dòng</summary><div id="cx-chain"></div></details>
+      <details><summary id="cx-tree-label">Các hàm được gọi</summary><div id="cx-tree"></div></details>
+      <details id="cx-infra"><summary>Phân quyền, đường đi HTTP và xử lý lỗi</summary><div id="cx-middleware"></div></details>
+      <details><summary id="cx-db-label">Entity và bảng SQL</summary><div id="cx-db"></div></details>
+    </div>
+  </div>
+  <details class="cx-help"><summary>Thiết lập đường dẫn mã nguồn và cách đọc sơ đồ</summary>
+    <p>Chọn thư mục gốc có frontend, backend và database. Nhập đường dẫn tuyệt đối trên máy để mở VS Code đúng dòng, hoặc sao chép đường dẫn tương đối rồi dùng Ctrl+P. Tùy chọn được lưu trên trình duyệt này.</p>
+    <label>Thư mục dự án<input id="cx-root" placeholder="D:\backup\CarShowroom-copy" spellcheck="false"></label>
+    <button id="cx-save">Áp dụng</button><span id="cx-status" role="status"></span>
+    <p id="cx-scope"></p>
+    <p>Sơ đồ dựng từ mã nguồn, không gửi yêu cầu đến hệ thống. Mỗi đường biểu diễn một nhánh tham chiếu có thể xảy ra. Điều kiện, bộ nhớ đệm, các lời gọi động, sự kiện bất đồng bộ và cấu hình chạy có thể thay đổi đường đi. Cạnh nối entity với bảng biểu thị ánh xạ JPA. Các dấu … trong đối số thay cho chuỗi cố định hoặc nội dung rút gọn. Dữ liệu ví dụ chỉ để học.</p>
+  </details>
+</section>

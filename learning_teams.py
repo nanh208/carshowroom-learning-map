@@ -31,14 +31,15 @@ MEMBERS = {
         "flows": ["Vòng đời đơn hàng", "Xác nhận tiền về", "Tiền về và đối soát", "Vận hành cửa hàng"],
     },
     "Nam": {
-        "role": "Kho, POS, báo cáo và đấu giá",
+        "role": "Kho, POS, chấm công, báo cáo và đấu giá",
         "screens": """Auctions AuctionDetail Upcoming AdminAuctions AdminInventory AdminPurchasing AdminPreorders
             AdminWarehouses AdminPos AdminSalesChannels Dashboard AdminReports AdminAnalytics AdminStaffDebts
-            AdminCollections router""",
+            AdminCollections AdminAttendance""",
         "steps": [
             "Mở tồn kho, kho hàng và nhập hàng. Theo một biến động số lượng từ admin xuống repository.",
             "Thực hiện một giao dịch POS trên dữ liệu thử, sau đó kiểm tra kênh bán, tồn và báo cáo.",
             "Mở phiên đấu giá, đối chiếu đặt giá với đặt trần. Theo AuctionService đến bước kết thúc phiên.",
+            "Đọc AdminAttendance.vue rồi theo checkIn qua AttendancePayrollController, AttendancePayrollService và StaffAttendanceRepo.",
             "Thử duyệt bộ sưu tập trong admin, xem đặt trước và kiểm tra trạng thái thể hiện ngoài cửa hàng.",
         ],
         "exercise": "Demo nhập kho → POS → kiểm tra số liệu. Vẽ thêm nhánh phiên đấu giá kết thúc có và không có người thắng.",
@@ -46,14 +47,15 @@ MEMBERS = {
         "flows": ["Kho, bán tại quầy và báo cáo", "Đấu giá", "Vận hành cửa hàng", "Vòng đời đơn hàng"],
     },
     "Minh": {
-        "role": "Tài khoản, phân quyền và hỗ trợ",
+        "role": "Tài khoản, phân quyền, bot và hỗ trợ",
         "screens": """Support TicketDetail Faq Login Register ForgotPassword OAuthCallback Account AdminLayout
             AdminCustomers AdminQuestions AdminTickets AdminChat AdminAudit AdminEmails AdminChatbot
-            AdminStaff AdminPermissions""",
+            AdminStaff AdminPermissions AdminBots""",
         "steps": [
             "Đăng nhập bằng tài khoản thử, đọc auth.js và api.js để thấy JWT đi cùng yêu cầu.",
             "Theo router, SecurityConfig và StaffPermissionInterceptor để phân biệt quyền vào trang và quyền gọi API.",
             "Tạo một phiếu hỗ trợ thử, mở luồng trả lời ở admin rồi quay lại tài khoản khách kiểm tra.",
+            "Mở AdminBots.vue và lần theo retryOutbox đến OmnichannelDispatcher.retryJob. Chỉ đọc mã để tránh gửi tin thật.",
             "Đọc luồng quên mật khẩu và OAuth. Tách phần có thể chạy cục bộ khỏi phần cần nhà cung cấp.",
         ],
         "exercise": "Demo một tài khoản STAFF được phép dùng hỗ trợ nhưng bị từ chối ở mục quản trị đã tắt quyền. Giải thích backend kiểm tra ở đâu.",

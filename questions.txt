@@ -1,0 +1,455 @@
+@Ngọc Anh
+#Tìm kiếm và phân trang|Catalog.list|ProductRepo.findAll
+43~8e47bdbd Khi nhập “  BMW  ”, biểu thức LIKE nhận giá trị nào?|Chuỗi được cắt khoảng trắng, đổi chữ thường rồi bọc hai dấu %, thành %bmw%.
+47~ebdd9187 Nếu sản phẩm chưa có hãng thì vì sao vẫn có thể tìm theo tên?|LEFT JOIN giữ bản ghi thiếu hãng. Điều kiện tên có thể thỏa một nhánh OR.
+54~28842204 Từ khóa trùng SKU nhưng khác mô tả có bị loại vì khác mô tả không?|Không. Các điều kiện từ khóa ghép bằng OR, sau đó mới kết hợp với các bộ lọc khác bằng AND.
+57~5fb7ae2e Lọc hai loại xe cùng lúc được diễn đạt thế nào trong Criteria API?|Tách type theo dấu phẩy rồi dùng in. Mỗi mẫu chỉ cần thuộc một trong các loại.
+60~f571c156 Trẻ 8 tuổi có tìm được xe ghi ageMin bằng 10 khi lọc tuổi 8 không?|Không. Điều kiện là ageMin nhỏ hơn hoặc bằng tuổi yêu cầu.
+64~c0a76454 inStock bằng false có đồng nghĩa chỉ lấy hàng hết kho không?|Không. Chỉ giá trị true mới thêm điều kiện stock lớn hơn 0.
+74~8017bd94 Hai sản phẩm cùng điểm đánh giá thì tiêu chí nào quyết định thứ tự khi sort bằng rating?|Sản phẩm có reviewCount lớn hơn đứng trước. Nếu cả hai bằng nhau thì đoạn này chưa thêm khóa phụ khác.
+89~cab01e99 Khách yêu cầu 500 mẫu một trang. Vì sao chỉ thấy tối đa 60?|Math.min giới hạn size ở 60 trước khi tạo khóa cache và PageRequest.
+#Chi tiết và bộ nhớ đệm|Catalog.detail|VariantRepo.findByProductIdOrderByIdAsc
+118~1a64e10e Hai id khác nhau có dùng chung bản chi tiết lưu tạm không?|Khóa products:detail: ghép với id. Mỗi id có mục riêng, với thời hạn yêu cầu 20 giây.
+119~15c48a88 Đã có dòng product trong SQL mà mở chi tiết vẫn báo không tìm thấy. Kiểm tra cờ nào?|Kiểm tra active. Bản ghi không hoạt động bị loại sau findById.
+120~b2eb058b Mẫu không gắn hãng có nhận đề xuất cùng hãng không?|Không. Khi brand là null, related được gán danh sách rỗng.
+120~b2eb058b Đề xuất cùng hãng tránh trả lại chính chiếc xe đang xem bằng cách nào?|Truy vấn có IdNot với id hiện tại, giới hạn bốn mẫu và chỉ chọn mẫu active.
+123~72d09d9e Vì sao bảng biến thể có năm dòng nhưng API chi tiết chỉ trả ba?|Danh sách lấy theo productId, sắp theo id tăng dần rồi lọc active. Hai biến thể tắt sẽ bị loại.
+124~9567ea33 Một đợt ưu đãi có trong bảng flash_sale có chắc xuất hiện ở chi tiết không?|Không. Mỗi bản ghi còn phải vượt qua FlashSale.isLive().
+101~6cd566af Ô tìm kiếm chỉ có khoảng trắng thì API gợi ý có cần truy vấn sản phẩm không?|Không. suggest trả List.of() ngay khi q null hoặc trống.
+142~342a4756 Khi sắp xếp tăng theo scaleN, tỉ lệ 1:64 và 1:18 có thứ tự nào?|1:64 trước vì hàm lấy số sau dấu hai chấm rồi đổi dấu thành −64 và −18.
+#Tạo sản phẩm và biến thể|Admin.createProduct|VariantRepo.save
+241~d031a9e7 Vì sao gửi kèm id cũ khi tạo sản phẩm vẫn đi theo nhánh tạo mới?|createProduct chủ động đặt p.id bằng null rồi chuyển sang saveProduct.
+269~e20e1061 Tên chỉ có khoảng trắng có vượt kiểm tra không?|Không. isBlank phát hiện cả chuỗi rỗng lẫn chuỗi toàn khoảng trắng.
+271~163ccca3 Giá bằng 0 và tồn bằng 0 có bị từ chối như nhau không?|Giá phải dương, còn tồn chỉ bị chặn khi âm. Mẫu hết hàng vẫn có thể lưu.
+274~31468198 Nếu id hãng không tồn tại thì thuộc tính brand có giá trị nào?|findById trả rỗng và orElse(null) đặt brand bằng null.
+276~80571384 Nếu nhóm khách gửi lên khác nhóm của mã danh mục thì nhóm nào được giữ?|grp lấy từ danh mục tra theo type. Mã không tồn tại gây lỗi danh mục không hợp lệ.
+278~7a75964c SKU chỉ chứa khoảng trắng được lưu dưới dạng nào?|Mã trống được đổi thành null trước khi lưu sản phẩm.
+290~2c390cae Một biến thể thiếu tên có làm dừng toàn bộ vòng lặp không?|Không. continue bỏ qua riêng biến thể đó. Tồn âm ở biến thể có tên mới gây lỗi ở bước sau.
+297~f8a57676 Biến thể có giá 0 trong khi giá mẫu là 450.000 thì giá biến thể nhận bao nhiêu?|450.000. Chỉ khi giá của biến thể lớn hơn 0 mới dùng giá riêng.
+#Cập nhật và lịch sử giá|Admin.updateProduct|PriceHistoryRepo.save
+248~162a951b Vì sao cần đọc bản hiện tại trước khi cập nhật sản phẩm?|findByIdForUpdate lấy dòng cần sửa để giữ trạng thái cũ, so sánh giá và tồn, đồng thời báo lỗi nếu thiếu mẫu.
+251~e086ece6 Khi id trong JSON khác id trên đường dẫn sửa, hệ thống dùng id nào?|Dùng id trên đường dẫn. createdAt, sold, rating và reviewCount cũng lấy từ bản hiện tại.
+254~233354b2 Mẫu không có biến thể giảm từ 12 xuống 9 chiếc thì nhật ký nhận delta bao nhiêu?|−3, tính bằng tồn sau lưu trừ tồn cũ. Người thực hiện lấy từ tài khoản hiện tại.
+256~8d491325 Chỉ sửa mô tả có tạo một dòng lịch sử giá không?|Chỉ khi giá sau lưu khác prevPrice mới tạo PriceHistory. Nếu giá giữ nguyên thì không.
+293~70be2419 Điều gì ngăn cập nhật nhầm biến thể của một sản phẩm khác?|Sau khi tìm id biến thể, mã so sánh product.id với saved.id. Không khớp thì dùng đối tượng mới.
+305~5a48aa4d Biến thể cũ vắng trong danh sách gửi lên được xử lý thế nào khi vs khác null?|Các id ngoài tập keep bị đặt active bằng false rồi lưu lại, nên bản ghi vẫn tồn tại.
+313~237b4fda Ba biến thể có tồn 3, 4, 8 nhưng biến thể cuối đã tắt. Tồn tổng là bao nhiêu?|7. Phép cộng chỉ chạy trên danh sách biến thể đang hoạt động.
+315~ee9f8621 Hai biến thể còn bán giá 500.000 và 650.000 thì giá đại diện là bao nhiêu?|500.000 vì saveProduct lấy giá thấp nhất trong nhóm đang hoạt động.
+#Mã khuyến mãi|Admin.createPromo|PromotionRepo.save
+794~e2de5c9d Tạo voucher thiếu kind thì loại nào được dùng?|checkPromo mặc định gán PERCENT nên vẫn phải có phần trăm giảm hợp lệ.
+796~55ae2f25 Hai giá trị 0% và 100% khác nhau thế nào ở bước kiểm tra?|0 bị từ chối. 100 được phép vì điều kiện chỉ loại giá trị không dương hoặc vượt 100.
+798~8e7a76ef Voucher FIXED có amount âm được lưu không?|Không. Nhánh FIXED yêu cầu số tiền giảm lớn hơn 0.
+800~483241d7 Mã “  tet26 ” được chuẩn hóa thành gì?|TET26 sau khi trim và chuyển chữ hoa.
+Promotion:27~0960618f Ngày kết thúc đúng hôm nay thì mã còn dùng được không?|Còn nếu thỏa các điều kiện khác. Mã chỉ quá hạn khi ngày hiện tại sau endDate.
+Promotion:27~0960618f usageLimit bằng 0 và usedCount bằng 50 có hết lượt không?|Chưa. Giá trị 0 biểu thị không giới hạn số lần sử dụng.
+OrderService:149~66396af4 Đơn đúng bằng minOrder có bị loại bởi ngưỡng giá trị không?|Không. Chỉ subtotal nhỏ hơn minOrder mới bị từ chối.
+OrderService:169~28d78c47 Đơn 800.000 giảm 20%, trần 100.000 thì giảm thực bao nhiêu?|Giảm thô 160.000, bị chặn còn 100.000. Hàm còn giới hạn mức giảm bằng subtotal.
+#Flash sale và thời gian|Admin.createFlash|FlashSaleRepo.save
+824~c88cb5c5 Hai mốc bắt đầu và kết thúc trùng nhau có hợp lệ không?|Không. endTime phải thực sự sau startTime và cả hai đều phải có giá trị.
+826~22bdc590 Giá bán thường 300.000. Giá flash 300.000 có hợp lệ không?|Không. Giá flash phải dương và thấp hơn giá thường.
+828~c540f479 Quota bằng 0 có được hiểu là không giới hạn như voucher không?|Không. checkFlash từ chối quota không dương.
+830~7977902b Tên sản phẩm trong đợt giảm giá lấy từ đâu?|Lấy từ p.name của sản phẩm đã tra cứu, thay cho tên do yêu cầu gửi lên.
+FlashSale:11~92c7be29 Tại chính xác startTime và endTime, trạng thái live khác nhau thế nào?|Chấp nhận đúng startTime, loại đúng endTime. Khoảng thời gian đóng ở đầu và mở ở cuối.
+FlashSale:11~92c7be29 Phiên còn 20 phút nhưng sold đã bằng quota thì có live không?|Không. sold phải nhỏ hơn quota, kể cả khi active và thời gian đều hợp lệ.
+CatalogController:174~3634f59a Vì sao một phiên bắt đầu sau 2 giờ có thể xuất hiện trong danh sách flash?|Danh sách lấy cả phiên active chưa hết hạn và bắt đầu trước mốc hiện tại cộng một ngày, rồi trả cờ live riêng.
+CatalogController:178~b90509f6 Nhiều phiên cùng dùng một productId thì backend hạn chế truy vấn lặp bằng cách nào?|Bỏ id null, loại trùng bằng distinct, đọc theo lô findAllById rồi tra trong bản đồ sản phẩm.
+#Đánh giá sản phẩm|Extras.addReview|ReviewRepo.save
+62~64185202 Thang điểm nào được chấp nhận cho một đánh giá?|Từ 1 đến 5, gồm hai đầu. 0 và 6 đều bị loại.
+63~084dd4a1 Bình luận “  tốt  ” có đủ độ dài không?|Không. Sau trim chỉ còn ba ký tự, dưới ngưỡng năm.
+64~a48015fa Người dùng đã đánh giá cùng mẫu nhưng đổi biến thể thì kiểm tra trùng dựa trên gì?|Kiểm tra productId và userId, không dùng tên biến thể để phân biệt.
+67~4a49a74e Nếu gửi bảy ảnh hợp lệ thì bao nhiêu ảnh được giữ?|Tối đa năm ảnh sau khi loại phần tử null.
+68~25cbf0c9 Đơn đang giao có làm đánh giá được gắn verified không?|Đơn đó chưa đủ. Phải có đơn COMPLETED của người đánh giá chứa đúng productId.
+78~9ef162c2 Nếu quản trị gửi thiếu khóa approved, trạng thái duyệt nhận giá trị nào?|false vì Boolean.TRUE.equals chỉ đúng khi giá trị là Boolean.TRUE.
+88~9807c30a Vì sao số đánh giá công khai có thể nhỏ hơn số dòng review?|recalc chỉ lấy các đánh giá approved của sản phẩm để tính reviewCount và rating.
+89~fe38ea80 Sau duyệt có điểm 5, 4, 4 thì rating lưu là bao nhiêu?|4,3. Giá trị trung bình được nhân 10, làm tròn rồi chia cho 10,0.
+#Nhập CSV và sửa hàng loạt|Ops.importCsv|ProductRepo.findAll
+73~5d9e585f Tệp CSV có đúng dòng tiêu đề xử lý được không?|Không. Bộ nhập yêu cầu ít nhất hai dòng kể cả tiêu đề.
+75~49d95788 Ba cột nào bắt buộc và chữ hoa có ảnh hưởng không?|sku, name và price. Tiêu đề được trim và chuyển chữ thường trước khi kiểm tra.
+82~1000668c Vì sao nhập SKU khác chữ hoa thường vẫn cập nhật mẫu cũ?|So sánh bằng equalsIgnoreCase. Cách quét findAll cho từng dòng có thể tốn chi phí khi danh mục lớn.
+84~c3a00188 Khi cập nhật bằng CSV, ô tên rỗng có xóa tên đang lưu không?|Không. Tên chỉ được gán lại nếu giá trị đọc được không trống.
+92~a22d35c9 Có thể cập nhật tồn tổng từ cột stock cho sản phẩm có biến thể không?|Nhánh này chỉ chạy khi stock có dữ liệu và hasVariants bằng false.
+93~a19bcb26 Nhập một URL ở cột image ảnh hưởng gì tới thư viện ảnh cũ của mẫu?|Danh sách ảnh của sản phẩm bị clear rồi thêm URL mới, nên danh sách cũ bị thay thế.
+97~887d0b35 Một dòng sai định dạng được báo thế nào để người nhập sửa?|Khối catch thêm số dòng tính từ 1 cùng thông báo lỗi vào errors, vòng lặp tiếp tục.
+50~1b4609f6 Điều gì xảy ra nếu sửa giá theo phần trăm làm giá mới xuống dưới 1.000?|Giá được làm tròn theo nghìn rồi lấy tối đa giữa kết quả và 1.000, nên thấp nhất là 1.000.
+#Gắn ảnh vào sản phẩm|Upload.assignToProduct|ProductRepo.save
+190~b72782c4 Yêu cầu gắn ảnh thiếu productId bị chặn ở đâu?|Ngay đầu assignToProduct, cùng với các trường hợp request null hoặc danh sách URL rỗng.
+195~6be95df6 Danh sách gồm null, “ a ”, “a”, “b” được chuẩn hóa thành gì?|Còn a và b theo thứ tự đầu tiên sau lọc null, trim, bỏ rỗng và distinct.
+196~b430becb Nếu mọi URL chỉ chứa khoảng trắng, tại sao vẫn cần kiểm tra incoming sau khi kiểm tra urls?|Danh sách ban đầu có phần tử nhưng danh sách sau chuẩn hóa rỗng, nên cần từ chối lần nữa.
+198~d856417d Đang có A, B mà yêu cầu đặt B, C làm ảnh chính thì thứ tự mới là gì?|B, C, A. Danh sách mới được ưu tiên rồi bổ sung ảnh cũ chưa có.
+203~02478cef Cũng với A, B và yêu cầu B, C nhưng không đặt ảnh chính, kết quả thế nào?|A, B, C. Chỉ nối thêm URL chưa có ở cuối.
+206~a2d708d7 Phản hồi gắn ảnh cung cấp những gì để bên gọi cập nhật dữ liệu?|Cờ ok, productId, productName và danh sách images sau khi gộp.
+216~0dbd4e07 Tệp đúng 10 MiB có bị loại theo giới hạn kích thước khi tải đơn không?|Không. Điều kiện loại khi lớn hơn 10 × 1024 × 1024 byte hoặc tệp rỗng.
+247~841a1c92 Phần mở rộng ngoài danh sách cho phép được xử lý khác nhau ra sao khi tải lô và tải đơn?|Tải lô dùng continue để bỏ qua tệp đó. Tải đơn báo lỗi ngay.
+#Bộ sưu tập và đường dẫn|Engage.collection|LookbookRepo.findBySlug
+143~f89ac339 Slug tồn tại nhưng bộ sưu tập đã tắt. API công khai trả gì?|Bộ lọc yêu cầu active bằng true. Không qua bộ lọc sẽ dẫn tới lỗi không tìm thấy.
+136~2fa536a5 Vì sao count có thể lớn hơn độ dài danh sách products thực trả?|count đếm productIds gốc. Khi dựng products, các mẫu thiếu hoặc không hoạt động bị loại.
+137~a4a12ff5 Tại sao bookView xây dựng bản đồ sản phẩm sau findAllById?|Để tra theo id trong bộ nhớ và dựng lại thứ tự ban đầu mà không cần truy vấn từng mẫu.
+138~dd7a3813 Nếu productIds theo thứ tự 7, 2, 5 nhưng mẫu 2 bị ẩn, thứ tự còn lại là gì?|7 rồi 5. Hàm duyệt productIds, tra theo id và lọc các mẫu không hoạt động.
+149~eba7f806 Bộ sưu tập thiếu title nhưng có slug có lưu được không?|Không. checkBook yêu cầu tiêu đề có nội dung trước khi chuẩn hóa slug.
+150~22ae3e84 Khi không truyền slug, hệ thống suy ra đường dẫn từ đâu?|Chuẩn hóa title bằng BotController.norm rồi thay khoảng trắng bằng dấu gạch nối.
+152~b7d06923 Vì sao sửa bộ sưu tập và giữ nguyên slug cũ vẫn có thể thành công?|Kiểm tra trùng chỉ báo lỗi khi bản ghi tìm được có id khác bản đang lưu.
+153~62aee3af Nếu không khai báo trạng thái và thứ tự của bộ sưu tập, giá trị mặc định là gì?|active bằng true và sortOrder bằng 0.
+@Mạnh
+#Kiểm tra và lưu giỏ|ShopPlus.validateCart|VariantRepo.findById
+92~3a0a3b74 Một dòng giỏ thiếu productId có tạo lỗi NOT_FOUND không?|Không. Dòng này bị bỏ qua bằng continue trước bước tìm sản phẩm.
+99~6b4634ec Sản phẩm đã bị xóa và sản phẩm bị ẩn được phân biệt bằng mã gì?|Không tìm thấy dùng NOT_FOUND, còn bản ghi có active bằng false dùng HIDDEN.
+117~f8ba392b Khách gửi variantId thuộc mẫu khác. Vì sao không dùng tồn kho của biến thể đó?|Bộ lọc so sánh product.id với id mẫu đang xét. Không khớp thì kết quả tra biến thể là null.
+129~3e16f149 Biến thể hết sạch và biến thể còn 2 trong khi cần 3 được báo khác nhau thế nào?|Tồn không dương báo OUT_OF_STOCK. Còn hàng nhưng thiếu số lượng báo INSUFFICIENT_STOCK.
+145~6654d4ba Bên gọi biết số lượng tối đa hiện có khi thiếu biến thể bằng trường nào?|Bản ghi lỗi có trường stock lấy từ v.stock.
+181~0a17354c Vì sao giao diện có thể đánh dấu nhiều dòng giỏ sai cùng lúc?|Hàm gom lỗi theo từng dòng rồi trả cả cờ valid và danh sách errors.
+347~756e20e8 Tài khoản đã lưu 10 giỏ có thể thêm giỏ thứ 11 không?|Không. saveCart đếm giỏ của người hiện tại và từ chối khi đã có ít nhất 10.
+349~990e8455 Giới hạn 8.000 của giỏ lưu là số mặt hàng hay độ dài dữ liệu?|Độ dài chuỗi JSON sau khi tuần tự hóa items. Quá 8.000 ký tự sẽ bị từ chối.
+#Khách vãng lai và tra cứu|ShopPlus.guestCheckout|OrderRepo.save
+37~7a98a61a Khách chưa đăng nhập chọn chuyển khoản được xử lý thế nào ở guestCheckout?|Bị từ chối vì nhánh này chỉ chấp nhận COD.
+38~1ffedef1 Điều kiện email ở bước đầu có đủ để kết luận địa chỉ thực sự tồn tại không?|Chưa. Đoạn này chỉ kiểm tra khác null và chứa ký tự @.
+39~a2d02fa5 Đối số tài khoản nào được chuyển vào OrderService.place khi mua với tư cách khách?|null. Controller dựng CheckoutReq mới và đặt guest bằng true.
+40~4e0fca9d Yêu cầu của khách gửi usePoints lớn hơn 0 có được giữ nguyên không?|Không. Khi dựng yêu cầu mới, controller gán số điểm sử dụng bằng 0.
+41~5671028b Sau khi tạo đơn khách, những trường nào được trả về?|code, total, etaFrom, etaTo và email. Hệ thống chỉ chọn các trường này từ đơn.
+48~3e7f4dd0 Người mua nhập mã “ ts01 ” vào tra cứu. Repository nhận giá trị nào?|TS01 sau khi cắt khoảng trắng và viết hoa.
+52~9004674b Tên người mua được trả thẳng qua API công khai hay qua bước xử lý nào?|Trường buyer lấy từ mask(o.buyerName) để giảm thông tin tên hiển thị.
+56~8010d3b1 Hàm mask xử lý “Nguyễn Văn An” và tên rỗng thế nào?|Tên đầy đủ thành “An ***”. Tên null hoặc trống thành “Khách”.
+#Tạo đơn và giữ tồn|Order.place|ProductRepo.findByIdForUpdate
+29~710f0842 Controller lấy tài khoản đặt hàng từ đâu?|Current.user() lấy tài khoản hiện tại rồi truyền cùng CheckoutReq vào service.place.
+OrderService:213~38faab10 Đơn có đầy đủ địa chỉ nhưng items rỗng có được tạo không?|Không. place kiểm tra danh sách null hoặc rỗng trước khi xử lý dòng hàng.
+OrderService:241~6850de84 Hai giỏ chứa cùng hai sản phẩm theo thứ tự ngược nhau. Vì sao phải sắp trước khi khóa?|Sắp theo productId rồi variantId giúp các giao dịch lấy khóa theo thứ tự nhất quán, giảm nguy cơ chờ khóa chéo.
+OrderService:247~c047a459 Số lượng bằng 0 bị chặn ở đâu ngay cả khi sản phẩm còn tồn?|Ngay trong vòng lặp dòng hàng, trước việc cập nhật tồn, quantity phải dương.
+OrderService:264~2c330a84 Nếu sản phẩm có biến thể mà khách không chọn id, tiêu chí tìm đầu tiên là gì?|Lấy biến thể đang hoạt động có tồn đủ quantity, duyệt theo id tăng trước các phương án dự phòng.
+OrderService:289~eac930e0 Chọn 3 chiếc từ biến thể còn 7 thì biến thể còn bao nhiêu và được lưu bằng gì?|Còn 4. Dịch vụ trừ quantity rồi gọi variants.saveAndFlush.
+OrderService:303~1934fcb7 Còn hai suất flash nhưng khách đặt ba chiếc cùng dòng. Có áp giá flash riêng cho hai chiếc không?|Không. Nhánh ghi giá flash đòi số suất còn lại đủ cho toàn bộ dòng.
+OrderService:319~3d10847f Dòng đã chốt đơn giá 125.000 và số lượng 3 đóng góp bao nhiêu vào subtotal?|375.000 vì dịch vụ cộng unit nhân quantity trước khi tính các khoản giảm cấp đơn.
+#Báo giá combo|ShopPlus.bundleQuote|BundleRepo.findByActiveTrueOrderBySortOrderAsc
+253~4255805d Báo giá nhận id sản phẩm không tồn tại thì dòng đó được tính ra sao?|findById đi với ifPresent nên dòng không được thêm vào danh sách tính giá.
+254~015d4c78 Gửi quantity bằng 0 thì báo giá combo dùng số lượng nào?|Math.max lấy ít nhất 1. Khi đặt thật, place kiểm tra số lượng dương riêng.
+255~6ecc2ab8 Nếu tìm được đợt flash phù hợp, đơn giá để báo combo lấy từ đâu?|Giá ban đầu là p.price, sau đó được thay bằng salePrice của đợt liveFlash.
+OrderService:841~06eed5bc Combo không cấu hình sản phẩm nào có tham gia tính giảm không?|Không. productIds rỗng thì chuyển sang combo kế tiếp.
+OrderService:851~67ff7f6f Combo cố định cần A và B. Giỏ có 5 A và 2 B thì ghép tối đa mấy bộ?|Hai bộ. Số bộ là mức thấp nhất trong tổng số lượng của từng sản phẩm bắt buộc.
+OrderService:853~4a88f83a Một mã sản phẩm có nhiều dòng đơn giá khác nhau thì nhánh FIXED dùng đơn giá nào?|Lấy giá thấp nhất của các dòng thuộc mã đó để tính giá lẻ cho một bộ.
+OrderService:857~82a95358 Hai bộ có tổng giá lẻ mỗi bộ 400.000, giá combo 350.000. Mức giảm là bao nhiêu?|100.000 vì chênh lệch mỗi bộ 50.000 được nhân với hai bộ đủ điều kiện.
+OrderService:869~c1a5fd23 Chương trình mua hai tặng một với giá 300, 200, 100 giảm bao nhiêu cho một nhóm?|Giảm 100. Danh sách được xếp giảm dần và hàm lấy phần tử cuối của nhóm đủ ba món.
+#Đổi phương thức thanh toán|Order.switchPaymentMethod|OrderRepo.save
+65~5b7dc430 Đơn chưa mang cờ PAID nhưng đã thu một phần có đổi phương thức được không?|Không. Chỉ cần paidAmount dương là thao tác đổi đã bị chặn.
+68~94b4f926 Hai trạng thái đơn nào qua được bước kiểm tra vòng đời khi đổi cách trả tiền?|PENDING và CONFIRMED. Đơn đã chuyển sang giao hàng bị chặn.
+71~adb849b3 Đơn trả góp còn ở PENDING có được đổi sang COD tại đây không?|Không. Hàm có nhánh riêng chặn đơn đang dùng INSTALLMENT.
+78~71740181 Chuỗi “ momo ” được đổi thành enum nào?|Sau trim và toUpperCase với Locale.ROOT, valueOf nhận MOMO.
+82~5f36d48b Có thể đổi đơn COD đang chờ xử lý sang trả góp bằng API này không?|Không. Nhánh next bằng INSTALLMENT cũng bị chặn.
+85~e749fbe0 Tại sao lựa chọn BANK_QR hợp lệ về enum vẫn có thể bị từ chối?|Controller còn yêu cầu paymentProps.bankConfigured() trả true.
+107~3278966f Khi nào mã tham chiếu giao dịch cũ bị xóa lúc đổi kênh?|Khi transactionRef khác null và chứa dấu nhận diện -PENDING: thì trường này được đặt lại thành null.
+111~04d7f3d7 Từ cổng chưa thanh toán chuyển sang COD hoặc BANK_QR có thể phát sự kiện gì?|Nếu có bộ phát sự kiện và thỏa wasUnpaidGateway, controller phát OrderPlaced cho đơn đã lưu.
+#Đối soát VNPay|Payment.vnPayIpn|PaymentTransactionRepo.saveAndFlush
+694~58be98b4 Khi bước kiểm tra tính hợp lệ của IPN thất bại, VNPay nhận mã phản hồi nào?|Mã 97, hàm trả ngay trước khi áp giao dịch.
+695~b52c451b Tham số nào chứa mã đơn và tham số nào chứa mã giao dịch VNPay?|vnp_TxnRef dùng tra đơn. vnp_TransactionNo nhận diện giao dịch của cổng.
+698~4ff474ff Đơn đã PAID có được thanh toán lần nữa qua IPN này không?|Không. Controller trả mã 02 cho đơn đã xác nhận.
+700~dc84c623 vnp_Amount bằng 12345000 được đối chiếu với bao nhiêu đồng?|123.450 đồng vì giá trị nhận từ VNPay được chia cho 100.
+701~3046143f Đơn còn phải trả 300.000 nhưng IPN báo 310.000. Phản hồi gì?|Mã 04. Đường này đòi số tiền đúng bằng amountDue.
+702~b5f48d6b Chỉ vnp_ResponseCode bằng 00 đã đủ xác định thành công chưa?|Chưa. vnp_TransactionStatus cũng phải bằng 00.
+703~d1754030 Vì sao phản hồi 00 cho VNPay chưa chứng minh đơn đã nhận tiền?|Giao dịch thất bại vẫn có thể được xác nhận đã nhận thông báo bằng 00, rồi hàm kết thúc trước applyGateway.
+705~2969abb7 Nếu giao dịch báo thành công nhưng số giao dịch bằng chuỗi 0, bước tiếp theo là gì?|Trả mã 99 do thiếu số giao dịch hợp lệ, chưa chuyển sang dịch vụ ghi nhận.
+#MoMo và chống ghi nhận trùng|Payment.moMoIpn|OrderRepo.lockByCode
+737~1c6cdb1d IPN MoMo không vượt qua verifyIpn nhận HTTP nào?|400 từ ResponseEntity.badRequest(), dừng trước khi xác nhận đơn.
+741~e666be72 Thông báo MoMo hợp lệ nhưng resultCode khác 0 có làm thay đổi đơn không?|Không gọi applyGateway. Nhánh cuối trả HTTP 204 để kết thúc xử lý thông báo.
+744~4f0e7d24 Giá trị nào được dùng làm externalId khi gọi xác nhận MoMo?|Giá trị transId chuyển thành chuỗi, đi cùng tên nhà cung cấp MOMO.
+PaymentConfirmationService:82~a6562029 Hai cổng trùng mã giao dịch có mặc nhiên bị xem là cùng giao dịch không?|Không. Truy vấn kiểm tra cặp provider và externalId, thay vì chỉ một mã.
+PaymentConfirmationService:90~bd4ebbd6 Dịch vụ đọc đơn thế nào khi nhiều thông báo tới đồng thời?|Chuẩn hóa mã đơn thành chữ hoa và gọi orders.lockByCode để lấy đơn có khóa.
+PaymentConfirmationService:92~88605dbd Nếu đơn đã hủy nhưng thông báo hợp lệ đến muộn thì kết quả nghiệp vụ là gì?|ORDER_CANCELLED. Nhánh này đi trước phần áp tiền vào đơn.
+PaymentConfirmationService:96~bd727f39 Cách kiểm tra thiếu tiền ở chế độ exactAmount và chế độ thông thường khác nhau ra sao?|Chế độ chính xác trả AMOUNT_MISMATCH khi số tiền khác số phải trả. Chế độ kia trả UNDERPAID khi trả thiếu.
+PaymentConfirmationService:113~6522ff3b Vì sao vẫn cần xử lý lỗi khi saveAndFlush dù đã tra giao dịch trùng lúc đầu?|Hai yêu cầu có thể cùng vượt bước đọc. Vi phạm ràng buộc khi ghi được chuyển thành DuplicateTransactionException để hủy lần xử lý trùng.
+#Điều phối trạng thái đơn|Admin.orderStatus|OrderRepo.findById
+548~b82792fe Nếu quản trị gửi id không tồn tại, điều gì xảy ra trước khi đổi trạng thái?|findById không có kết quả sẽ phát sinh lỗi không tìm thấy đơn.
+550~d2a2fb49 Tên trạng thái mới được chuyển sang kiểu gì trước khi xét luồng?|OrderStatus.valueOf chuyển chuỗi thành enum OrderStatus.
+552~632863e7 Có enum hợp lệ có đồng nghĩa được chuyển sang trạng thái đó không?|Không. Tập đích trong FLOW của trạng thái hiện tại còn phải chứa trạng thái muốn chuyển.
+556~55add324 Quản trị hủy đơn mà không ghi chú thì lý do mặc định là gì?|“Shop huỷ”. Hàm chuyển việc xử lý sang orderService.cancel.
+559~b3fec39e Vì sao trước khi hoàn tất đơn thanh toán trực tuyến còn gọi reconcileIfPending?|Để thử cập nhật trạng thái từ cổng nếu có dịch vụ đối soát trước khi kiểm tra PAID.
+560~ee94b102 Đơn khác COD vẫn chưa nhận tiền sau đối soát có được hoàn tất không?|Không. Dịch vụ trả lỗi và chưa cho chuyển sang COMPLETED.
+569~364d3562 Bản ghi thời điểm đổi trạng thái dùng khóa nào?|Tên enum trạng thái mới từ s.name(), giá trị là thời điểm hiện tại.
+585~d1e5d8b7 Sau hoàn tất, điều gì chỉ chạy nếu đơn gắn người dùng?|Tải tài khoản, tính lại hạng bằng updateTier rồi lưu người dùng.
+#Hủy đơn và hoàn tồn|Order.cancel|StockRepo.save
+140~37db0e97 Với vai trò USER, chỉ có mã đơn của khách khác có đủ để hủy không?|Không. own yêu cầu đơn có người dùng với id trùng tài khoản hiện tại.
+OrderService:619~466c08b2 Gọi cancel lần thứ hai cho đơn đã hủy có cộng tồn lần nữa không?|Không. Nhận trạng thái CANCELLED thì trả ngay trước lệnh restock.
+OrderService:620~fd4f9440 Những trạng thái nào còn đi tiếp tới bước hoàn tồn?|PENDING, CONFIRMED hoặc SHIPPING. Đơn COMPLETED không đi qua nhánh này.
+OrderService:622~1393ce3a Thứ tự giữa hoàn tồn và gán CANCELLED là gì?|restock chạy trước, sau đó mới gán trạng thái hủy, lý do và cập nhật timeline.
+OrderService:628~5b7dc430 Đã thu 200.000 trên đơn 500.000 nhưng chưa PAID, hàm hủy ghi nhận hoàn bao nhiêu?|200.000 vì paidAmount dương kích hoạt nhánh hoàn và được dùng làm refundedAmount.
+OrderService:633~aca2b938 Mã REFUND tự tạo trong đơn có đủ để xác nhận ngân hàng đã chuyển tiền không?|Không. Đoạn này tạo mã tham chiếu nội bộ. Cần đối chiếu thêm kết quả thực tế từ kênh thanh toán.
+OrderService:643~f2a0fc58 Đã dùng 50 điểm và còn 120 điểm. Sau khi hoàn đủ điểm cho tài khoản thì số dư bao nhiêu?|170. Dịch vụ cộng lại pointsUsed vào tài khoản của đơn.
+OrderService:645~0ec71149 Ngoài tăng số dư điểm, hệ thống để lại dấu vết nào?|Gọi pointTx với số điểm hoàn và lý do chứa mã đơn đã hủy.
+#Yêu cầu đổi trả|Order.requestReturn|ReturnRepo.save
+123~28951911 Đơn đang giao có tạo yêu cầu đổi trả theo API này được không?|Không. Đơn cần ở trạng thái COMPLETED trước khi tạo yêu cầu.
+124~00bc9b79 Mốc bắt đầu tính hạn đổi trả được đọc từ đâu?|Lấy thời điểm COMPLETED trong timeline của đơn, thay vì lấy createdAt.
+125~862590d9 Tại đúng thời điểm hoàn tất cộng 7 ngày, điều kiện quá hạn đã đúng chưa?|Chưa. isBefore chỉ đúng khi mốc hết hạn đã sớm hơn thời điểm kiểm tra.
+125~862590d9 Nếu thiếu mốc COMPLETED trong timeline thì riêng kiểm tra bảy ngày hoạt động ra sao?|Điều kiện done khác null không thỏa, nên nhánh báo quá hạn này bị bỏ qua.
+126~3b3cb88e Các yêu cầu cũ nào sẽ chặn tạo yêu cầu mới cùng mã đơn?|Có bất kỳ yêu cầu PENDING hoặc APPROVED nào thì bị chặn.
+128~7391b9e8 Lý do dài 10 ký tự nhưng hai ký tự ngoài cùng là khoảng trắng có đủ không?|Không. Sau trim chỉ còn 8 ký tự, dưới mức tối thiểu 10.
+130~0afe5f58 Giá trị kind lạ được gán loại nào và số tiền đề nghị hoàn lấy từ đâu?|Chỉ chuỗi REFUND mới cho loại REFUND, còn lại thành RETURN. refundAmount lấy từ paidAmount.
+134~4a89d57a Sự kiện nào có thể được phát sau khi lưu phiếu đổi trả?|ReturnRequested nhận bản ghi đã lưu nếu có bộ phát sự kiện.
+@Nam
+#Điều chỉnh tồn kho|Admin.adjust|StockRepo.save
+377~a5568e5a Phiếu điều chỉnh có delta bằng 0 có tạo biến động kho không?|Không. Hàm từ chối delta bằng 0 trước khi ghi thay đổi.
+383~967981c4 Biến thể được chọn cần đáp ứng hai điều kiện nghiệp vụ nào ngoài việc tồn tại?|Thuộc đúng sản phẩm đang sửa và đang hoạt động.
+385~cd391565 Biến thể còn 3, nhân viên điều chỉnh −4. Hệ thống có tự đưa tồn về 0 không?|Không. Tổng mới âm nên phát sinh lỗi trước khi lưu.
+387~163594e0 Vì sao cập nhật biến thể rồi còn phải gọi syncStockFromVariants?|Tồn biến thể đã thay đổi, cần tính lại tồn tổng của sản phẩm từ các biến thể đang hoạt động.
+391~30caf782 Sản phẩm có biến thể nhưng phiếu không chỉ định variantId thì xử lý thế nào?|Báo lỗi yêu cầu chọn biến thể để tránh sửa sai tồn tổng.
+399~a5e0c74e Nhật ký ghi gì nếu phần lý do là chuỗi trống?|Lý do mặc định là “Điều chỉnh kho”, kèm delta và email của tài khoản thực hiện.
+402~eb9558be Với mẫu đơn không có biến thể, trường variantStock trong kết quả có giá trị gì?|Giá trị quy ước −1. Trường stock vẫn là tồn của sản phẩm.
+410~4d788b1b Khi xem lịch sử biến động, có tải toàn bộ giao dịch cũ không?|Không. Truy vấn lấy tối đa 200 dòng theo thời điểm tạo giảm dần.
+#Phiếu nhập hàng|AdminPlus.poStatus|PurchaseOrderRepo.save
+132~ad1b2bc3 Yêu cầu tạo phiếu có items rỗng có qua bước đầu không?|Không. Controller từ chối cả null và danh sách rỗng.
+135~95af9ed4 Một dòng có số lượng âm có bị tính vào giá vốn phiếu không?|Không. Vòng lặp bỏ qua dòng có qty không dương.
+137~200f7ed3 Nhập 4 mẫu giá vốn 120.000 và 2 mẫu giá 80.000. Tổng cộng vào phiếu là bao nhiêu?|640.000. Mỗi dòng đóng góp qty nhân unitCost.
+140~311c170f Danh sách hàng trên PurchaseOrder được lưu theo cấu trúc nào?|Các dòng được chuyển thành chuỗi itemsJson. Tổng chi phí nằm trong totalCost.
+146~de46336c Có thể chuyển thẳng DRAFT sang RECEIVED không?|Không. DRAFT chỉ sang ORDERED hoặc CANCELLED. Muốn nhận hàng phải qua ORDERED.
+147~fba0cc63 Vì sao gửi RECEIVED lần hai không được cộng kho thêm lần nữa theo luồng tuần tự?|RECEIVED không có đích chuyển trong flow nên kiểm tra trạng thái thất bại trước khi tăng tồn.
+160~3449f8ed Không tìm được biến thể chỉ định khi nhập hàng thì hàm tìm phương án nào tiếp theo?|Chọn biến thể đang hoạt động đầu tiên theo id tăng dần nếu có.
+175~92c4b9e5 Vì sao ngay sau khi nhận hàng cần làm mới dữ liệu danh mục?|Tồn đã đổi. Nếu có catalogCache, hàm loại các mục có tiền tố products: rồi ghi thời điểm nhận hàng.
+#Phân bổ giữa các kho|Engage.transfer|WarehouseStockRepo.save
+202~20c42fdc Sản phẩm có 17 chiếc chưa được phân kho. HN, DN và HCM nhận bao nhiêu?|HN nhận 5, DN nhận 1 do chia nguyên, HCM nhận 11 chiếc còn lại.
+203~5b667d62 Tồn tổng giảm còn 5, HN đang ghi 4 và DN ghi 3. Phân bổ mới ra sao?|HN giữ 4, DN tối đa 1, HCM còn 0. Tổng phân bổ bằng tồn sản phẩm.
+204~c4441aa0 Việc chỉ đọc phân bổ qua alloc có khả năng ghi lại dữ liệu không?|Có. Khi lượng đã lưu khác lượng tính lại, alloc gọi save để hiệu chỉnh.
+207~12d8ebe5 Đã có dữ liệu ở kho khác nhưng thiếu dòng của DN, hàm qty trả gì?|Trả 0 nếu bản đồ không có WarehouseStock tương ứng.
+208~fd7f1be9 Khi chưa có bản ghi cho cặp kho và sản phẩm, hàm save làm gì?|Tạo WarehouseStock, gán productId và warehouse, điền qty rồi lưu.
+219~d860fee8 Lệnh chuyển từ HN sang chính HN có hợp lệ khi kho đủ hàng không?|Không. Kho nguồn và đích phải khác nhau và cùng thuộc tập kho cho phép.
+221~c3517dbb Kho nguồn còn 4 chiếc. So sánh lệnh chuyển 4 và 5 chiếc.|Chuyển 4 qua kiểm tra vì bằng lượng có sẵn. Chuyển 5 bị từ chối.
+222~bf9fc739 Chuyển 2 chiếc giữa hai kho có làm tăng product.stock không?|Không. Hàm trừ kho nguồn, cộng kho đích rồi tính lại phân bổ trên cùng tổng tồn.
+#Nhận giá đấu thủ công|Auction.bid|BidRepo.save
+50~a20105c8 Ba thông tin nào được đưa từ controller vào placeBid?|Id phiên từ URL, tài khoản hiện tại và amount từ BidReq.
+AuctionService:154~ea7084a6 Từ khóa synchronized tại placeBid giới hạn đồng thời ở phạm vi nào?|Một thời điểm chỉ một luồng thực thi vùng đồng bộ trên cùng đối tượng dịch vụ. Các tiến trình riêng có khóa riêng.
+AuctionService:156~8102ee75 Người dùng gửi giá trước giờ bắt đầu có được ghi nhận không?|Không. Trạng thái tính ra phải là LIVE mới tiếp tục.
+AuctionService:157~7f31d1db Đặt đúng mức getNextMinBid có bị loại bởi kiểm tra giá không?|Không. Điều kiện từ chối là nhỏ hơn mức tối thiểu.
+AuctionService:159~d3c618c3 Vì sao đang dẫn đầu mà tăng thêm giá thủ công vẫn bị từ chối?|Hàm so sánh id người trả cao nhất với id người gọi và chặn trường hợp trùng.
+AuctionService:111~eeb9b180 Một lượt được recordBid chấp nhận ảnh hưởng currentPrice và bidCount thế nào?|Đặt currentPrice bằng amount vừa nhận và tăng bidCount thêm một.
+AuctionService:113~28a1c170 Phiên còn một phút và có giá mới, thời điểm kết thúc được kéo dài thế nào?|Cộng hai phút vào endTime cũ, nên còn khoảng ba phút tính từ lúc đặt.
+AuctionService:161~97eabdcc Vì sao giá vừa được chấp nhận có thể chưa phải giá cao nhất khi tải lại?|Sau khi ghi lượt thủ công, resolveProxies có thể tạo lượt tự động cao hơn.
+#Đặt trần tự động|Auction.setAutoBid|AuctionProxyBidRepo.save
+AuctionService:171~00ff4c7e Người đã dẫn đầu cần đặt trần tối thiểu thế nào?|Lấy currentPrice cộng minIncrement. Với người khác, dùng getNextMinBid().
+AuctionService:175~b8becd4d Gửi mức trần mới cho cùng một phiên và tài khoản có tạo bản ghi mới mỗi lần không?|Tra theo auctionId và userId, chỉ tạo nếu chưa có rồi cập nhật maxAmount.
+AuctionService:181~251f5ae4 Thời điểm nào được làm mới khi người dùng đổi mức trần?|updatedAt được gán thời gian hiện tại trước khi lưu proxy.
+AuctionService:125~39b867bf Khi hai người đặt cùng mức trần, thứ tự ưu tiên được xác định thế nào?|Sắp maxAmount giảm dần rồi createdAt tăng dần, nên mức trần bằng nhau ưu tiên bản ghi sớm hơn.
+AuctionService:130~7c32785a Vì sao proxy có trần cao nhất đôi khi không tạo thêm lượt nào?|Nếu người đó đã đứng đầu phiên, hàm trả ngay để tránh tự đấu với mình.
+AuctionService:131~394b8c1f Trần cao nhất còn thấp hơn mức tối thiểu mới thì điều gì xảy ra?|Dừng xử lý proxy, không tạo lượt vượt trần đã đặt.
+AuctionService:136~6af87dc3 Hai người có trần bằng nhau và đủ điều kiện cạnh tranh. Giá mục tiêu là bao nhiêu?|Bằng mức trần chung của hai người, không cộng thêm bước giá.
+AuctionService:138~649e2a9b Trần cao nhất 1.000, trần thứ hai 980, bước giá 50. Giá mục tiêu là bao nhiêu?|1.000 vì lấy số nhỏ hơn giữa trần đầu tiên và 980 cộng 50.
+#Kết thúc phiên và bàn giao đơn|Auction.closeNow|AuctionRepo.save
+146~56a40418 Khi quản trị đóng phiên ngay, endTime được thay đổi thế nào?|Gán thời gian hiện tại trừ một giây, lưu phiên rồi gọi finalizeOne.
+148~3566897f Sau thao tác đóng sớm, nhóm cache nào được làm mới?|Nếu có cache, các khóa có tiền tố auctions: bị loại.
+AuctionService:201~1ec4b54f Bộ quét định kỳ chọn những phiên nào làm ứng viên?|Truy vấn các phiên chưa finalized và chưa cancelled, sau đó chỉ xử lý trạng thái ENDED.
+AuctionService:209~7f983803 Gọi finalizeOne trên phiên đã chốt có tạo lại đơn không?|Không. Cờ finalized làm hàm trả ngay chính phiên đó.
+AuctionService:213~c27ca25c Đối tượng nào được gán vào winner khi có lượt đặt hợp lệ cao nhất?|Tài khoản top.user của lượt có amount đứng đầu.
+AuctionService:214~7fd4b677 Giá trị nào nối phiên đấu giá với đơn được tạo cho người thắng?|Dịch vụ auctionOrder trả đơn. Mã code của đơn được gán vào a.orderCode.
+AuctionService:216~f4676aa0 Tại sao sau khi tạo đơn cho người thắng lại đặt stockReserved bằng false?|Phần hàng giữ cho phiên đã chuyển sang đơn người thắng, phiên không còn giữ riêng phần tồn đó.
+AuctionService:220~aad6ccae Kết thúc mà không ai đặt giá thì phần hàng giữ trước đi đâu?|releaseStock được gọi với lý do hoàn kho phiên không có người đặt, sau đó đánh dấu đã chốt.
+#Bán hàng tại quầy|Pos.createPosOrder|StaffCommissionTxRepo.save
+155~205d1ae7 Phiếu POS chưa có mặt hàng có thể tạo đơn không?|Không. itemsReq null hoặc rỗng bị từ chối ngay khi xử lý.
+169~74fdea67 Khi không tìm được nhân viên được chọn, mã dùng ai để gắn vào giao dịch?|Thử dùng Current.user() và lấy id người hiện tại nếu có.
+182~1a743bb2 Không chọn tài khoản khách và để trống tên thì hóa đơn hiển thị tên gì?|“Khách lẻ tại quầy”. Nếu đã chọn khách thì lấy fullName của họ.
+205~164ca185 Đơn tại quầy được nối với ca đang mở bằng cách nào?|Tìm ca OPEN mới nhất theo startTime. Nếu có, lưu id ca vào o.shiftId.
+217~47ffa0b9 Số lượng âm tại POS khác quy tắc trong OrderService.place ra sao?|POS thay số lượng không dương bằng 1, trong khi luồng đặt trực tuyến từ chối.
+226~c1d5b6d3 Mẫu có nhiều biến thể nhưng nhân viên chưa chọn phiên bản thì sao?|Bị báo lỗi yêu cầu chọn phiên bản trước khi bán.
+242~ca5868eb Khi đơn giá gửi từ quầy khác giá biến thể, biến unitPrice được gán thế nào ở bước này?|Nếu trường unitPrice có dữ liệu, mã chuyển thành long và ghi đè giá vừa xác định.
+252~ad75624e Sau khi trừ tồn biến thể ở quầy, hàm nào đồng bộ lại tổng tồn?|Sau variants.saveAndFlush, controller gọi orderService.syncStockFromVariants(p).
+#Mở ca và chốt tiền mặt|Pos.closeShift|PosShiftRepo.save
+675~85e5a470 Nếu đang có ca mở, bấm mở ca thêm lần nữa thì API trả gì?|Trả ca OPEN mới nhất đã tìm được thay vì tạo thêm một ca.
+690~b3af3228 Dữ liệu openingCash đi từ JSON vào số tiền đầu ca như thế nào?|Giá trị được chuyển sang chuỗi rồi Long.parseLong khi khóa này có dữ liệu.
+704~b2c72f4f Nếu tồn tại nhiều ca OPEN, thao tác chốt chọn ca nào?|Chọn ca có startTime mới nhất theo thứ tự giảm dần.
+705~3f8d7d0d Không còn ca đang mở có được tạo tự động một ca đã đóng không?|Không. Hàm ném lỗi không có ca đang mở.
+707~88a41857 Bỏ trống closingCash khi chốt có nghĩa dùng tiền kỳ vọng không?|Không. Biến được khởi tạo bằng 0 và chỉ đọc giá trị khác nếu có trong body.
+712~16a12687 Tiền kỳ vọng 2.500.000, đếm được 2.450.000. cashDifference là bao nhiêu?|−50.000, biểu thị thiếu tiền vì tính thực đếm trừ kỳ vọng.
+714~eb9fa270 Sau chốt, trường nào cho biết ca không còn mở và thời gian kết thúc?|status chuyển thành CLOSED và endTime nhận LocalDateTime.now().
+716~259ac867 Nhân viên nhập ghi chú chốt ca thì ghi chú cũ có bị mất không?|Nếu đã có ghi chú, hệ thống giữ lại, thêm dòng mới rồi nối nội dung chốt ca.
+#Chấm công và ca làm|AttendancePayroll.checkIn|StaffAttendanceRepo.save
+61~f2ad13f8 Nhân viên chấm công cho bản thân được xác định từ đâu?|Controller lấy Current.user() thay vì yêu cầu người dùng tự khai staffId.
+66~c397476c Khi không có X-Forwarded-For, IP chấm công lấy từ đâu?|Dùng req.getRemoteAddr() nếu giá trị header thiếu hoặc trống.
+AttendancePayrollService:105~5b90bda5 Một nhân viên đã có ca mở muốn vào ca nữa thì sao?|activeShift có kết quả nên checkIn từ chối tạo ca chồng lên.
+AttendancePayrollService:110~c3746d70 Không chọn loại ca lúc vào làm thì dịch vụ ưu tiên cấu hình nào?|Ưu tiên defaultShift của nhân viên. shiftSpec có phương án FULL_DAY nếu cấu hình trống.
+AttendancePayrollService:115~c96b7a24 Đến đúng sau giờ bắt đầu 10 phút trong ca đầu ngày có bị tính muộn không?|Chưa. Điều kiện dùng isAfter nên phải qua mốc 10 phút.
+AttendancePayrollService:116~2c1fe7ce Ca đầu ngày bắt đầu 8 giờ, nhân viên đến 8 giờ 12. Ghi muộn 2 hay 12 phút?|12 phút. Ngưỡng 10 phút dùng để quyết định có tính muộn, còn số phút đo từ đầu ca.
+AttendancePayrollService:122~06a4f1fc Không có mã nhân viên thì staffCode trên bản chấm công là gì?|Dùng tiền tố NV- ghép với id của nhân viên.
+AttendancePayrollService:142~2a8607a8 Khi tìm ca dự phòng để ra ca, hai điều kiện nào xác định một ca còn mở?|Trạng thái OPEN và checkOutAt còn null.
+#Chi lương và trừ công nợ|AttendancePayroll.payPayroll|StaffDebtRepository.save
+AttendancePayrollService:455~14ad737e Bấm chi lại cho phiếu lương đã PAID có được không?|Không. Dịch vụ kiểm tra trạng thái rồi báo phiếu đã được chi trả.
+AttendancePayrollService:459~a6f3aefe Tổng thu nhập trước khấu trừ được ghép từ các khoản nào?|Lương cơ bản theo công, tăng ca, phụ cấp, chuyên cần, KPI, hoa hồng và thưởng thủ công.
+AttendancePayrollService:462~496f8bce Tổng thu nhập 6 triệu, phạt 500.000. Tối đa có thể trừ nợ bao nhiêu?|5,5 triệu. Giới hạn trừ bằng tổng thu nhập trừ phạt, tối thiểu là 0.
+AttendancePayrollService:468~eb99f174 Có hai khoản nợ cùng còn dư. Khoản nào được khấu trừ trước?|Sau khi lọc nợ còn dư, danh sách sắp lại theo createdAt tăng dần nên ưu tiên khoản cũ.
+AttendancePayrollService:473~6a4a8be3 Hạn mức khấu trừ còn 300.000, khoản nợ đầu chỉ còn 180.000. Lấy bao nhiêu từ khoản này?|180.000 do lấy giá trị nhỏ hơn giữa dư nợ và hạn mức còn lại.
+AttendancePayrollService:476~76cb3249 Trả một phần và trả hết tạo hai trạng thái công nợ nào?|Còn dư thì PARTIAL, remainingAmount bằng 0 thì PAID.
+AttendancePayrollService:488~12634f70 Vì sao netSalary không trở thành số âm khi tổng khấu trừ cao?|Math.max chặn kết quả ở 0 sau khi trừ phạt và khoản nợ thực thu.
+AttendancePayrollService:490~3c863911 Phiếu chi không có phương thức thanh toán sẽ ghi nhận theo cách nào?|Dùng BANK_TRANSFER. Nếu có giá trị thì loại khoảng trắng và chuyển chữ hoa.
+@Minh
+#Đăng ký và đăng nhập|Auth.login|UserRepo.findByEmailIgnoreCase
+33~4aa5bcd4 Đăng ký thiếu họ tên có được chấp nhận chỉ vì mật khẩu đủ dài không?|Không. RegisterReq yêu cầu fullName không trống, email đúng định dạng và mật khẩu ít nhất 6 ký tự.
+39~378ce118 Làm thế nào phát hiện email đăng ký đã tồn tại nhưng khác chữ hoa?|existsByEmailIgnoreCase kiểm tra email không phân biệt hoa thường trước khi tạo User.
+41~1c0cf98b Dữ liệu email và mật khẩu được biến đổi thế nào trước khi lưu tài khoản?|Email được trim và đổi chữ thường. Mật khẩu đi qua PasswordEncoder.encode.
+50~3761600b Khi đăng nhập, vì sao không so sánh trực tiếp mật khẩu người dùng nhập với cột password?|Cột lưu giá trị đã qua bộ mã hóa. Hàm matches kiểm tra đầu vào với giá trị lưu nếu trường đó tồn tại.
+51~11208a62 Không tìm thấy email và mật khẩu không khớp có phản hồi khác nhau ở nhánh này không?|Cùng dẫn tới UNAUTHORIZED với thông báo email hoặc mật khẩu không đúng.
+52~441880c6 Đã nhập đúng mật khẩu nhưng tài khoản bị khóa thì kết quả là gì?|Hàm phát sinh FORBIDDEN trước khi kiểm tra bước xác thực tiếp theo hay cấp token.
+54~6af96672 Tài khoản bật xác thực hai bước nhưng chưa gửi mã thì bên gọi phải đọc trường nào?|totpRequired bằng true báo cần nhập mã. Nhánh này kết thúc trước khi phát token.
+57~a3ff5bc6 Nếu đăng nhập thành công, hai phần nào được trả về cho store?|token được tạo bằng jwt.generate(u) và thông tin tài khoản user.
+#Vòng đời mã đặt lại mật khẩu|Auth.resetPassword|PasswordResetTokenRepo.save
+128~8fbbbe6a Với tài khoản đã khóa, nhánh quên mật khẩu có tạo mã mới không?|Không. Hàm xử lý người dùng dừng trước khi tạo PasswordResetToken.
+131~ceea0fdc Khi xin mã lần nữa, những mã cũ chưa dùng của email đó được xử lý ra sao?|Được đánh dấu used bằng true rồi lưu hàng loạt trước khi tạo mã mới.
+137~457eaa7f Nếu tạo mã lúc 9 giờ 10, trường expiresAt ứng với thời điểm nào?|9 giờ 25 cùng ngày, vì thời hạn được cộng 15 phút.
+144~b9d10fa9 Vì sao thông báo gửi mã thành công chưa chứng minh tài khoản tồn tại?|Phản hồi chung được trả sau khối xử lý tùy chọn, kể cả khi truy vấn email không có kết quả.
+152~7ea535c6 Nếu có nhiều bản ghi cùng email và mã, truy vấn ưu tiên bản nào?|Bản chưa dùng mới nhất theo createdAt giảm dần, so khớp email không phân biệt hoa thường.
+153~9a39a9bb Tại đúng thời điểm hết hạn, mã còn hợp lệ không?|Không. expiresAt phải khác null và nằm sau thời điểm hiện tại.
+157~1cf8d061 Vì sao sau khi đặt lại mật khẩu, token cũ không còn được chấp nhận?|tokenVersion trên tài khoản tăng một. JwtFilter chỉ xác thực khi phiên bản trên token khớp tài khoản.
+159~97fe4d29 Đặt lại thành công thì cờ nào ngăn tái sử dụng cùng bản ghi mã?|tok.used được đặt true rồi lưu. Truy vấn xác nhận chỉ tìm mã chưa dùng.
+#Hồ sơ và quản lý phiên|Account.password|UserRepo.save
+31~4497d783 Gửi fullName trống khi cập nhật hồ sơ có xóa tên hiện tại không?|Không. Tên chỉ được cập nhật khi khác null và không trống, sau đó được trim.
+33~43deaef2 Gửi avatarUrl toàn khoảng trắng khác với bỏ hẳn trường này ra sao?|Chuỗi trắng được đổi thành null để xóa ảnh. Trường null thì bỏ qua cập nhật.
+40~6c334c2f Khi tài khoản đã có mật khẩu cục bộ, đổi mật khẩu cần xác minh gì?|Phải có currentPassword và giá trị này cần khớp với mật khẩu đang lưu.
+42~3137372b Mật khẩu mới gồm 5 ký tự có được lưu không?|Không. Nhánh này yêu cầu newPassword khác null và có ít nhất 6 ký tự.
+46~c15a5e3b Tại sao đổi mật khẩu thành công lại có token mới trong phản hồi?|Phiên bản token đã tăng khi lưu mật khẩu. Token mới cho phép tiếp tục với phiên bản hiện tại.
+AuthController:170~1cf8d061 Đăng xuất thay đổi trường gì ở tài khoản để thu hồi phiên cũ?|Tăng tokenVersion rồi lưu lại tài khoản nếu tìm được người dùng hiện tại.
+JwtFilter:32~97ee6e35 Một yêu cầu có token còn thời hạn nhưng tài khoản vừa bị khóa được xử lý ra sao?|Bộ lọc yêu cầu tài khoản chưa khóa và phiên bản phù hợp nên không thiết lập danh tính qua nhánh đó.
+JwtFilter:35~cb843a68 Tên quyền Spring của người có vai trò STAFF được xây dựng thế nào?|Ghép tiền tố ROLE_ với tên enum. Kết quả là ROLE_STAFF.
+#Sổ địa chỉ và quyền sở hữu|Account.update|AddressRepo.findById
+51~7c87d886 Người dùng lấy danh sách địa chỉ thì truy vấn được giới hạn và sắp xếp theo gì?|Lọc theo id người hiện tại rồi sắp id địa chỉ giảm dần.
+55~4827ec1d Khi thêm địa chỉ, id và user do bên gọi gửi lên được xử lý thế nào?|Đặt id bằng null và gắn Current.user() để tạo địa chỉ thuộc người đang đăng nhập.
+56~413033dd Địa chỉ đầu tiên có tự thành mặc định nếu người dùng chưa chọn cờ không?|Có. Danh sách hiện tại rỗng thì hàm đặt isDefault bằng true.
+57~77d5d2d0 Khi tạo địa chỉ mặc định mới, điều gì diễn ra trước lệnh lưu?|clearDefault bỏ cờ trên các địa chỉ mặc định hiện có của tài khoản.
+63~3af8a6d6 Sửa địa chỉ theo id có đi thẳng tới save không?|Không. Trước hết gọi own(id) để đọc và kiểm tra bản ghi thuộc người hiện tại.
+65~d94197ee Nếu JSON sửa địa chỉ chỉ định chủ sở hữu khác, hệ thống giữ người dùng nào?|Giữ cur.user và cur.id của bản đã xác minh.
+70~0bfc9dd5 Xóa địa chỉ được ràng buộc quyền sở hữu ở đâu?|addresses.delete nhận kết quả own(id). Nếu không sở hữu, hàm own dừng trước thao tác xóa.
+74~ff821254 Khách yêu cầu xem địa chỉ của người khác sẽ nhận kết quả gì từ own?|Sau lọc theo id chủ sở hữu, kết quả rỗng dẫn đến lỗi không tìm thấy địa chỉ.
+#Ma trận quyền nhân viên|Ops.savePerms|SettingRepo.save
+132~2bb871d0 Ai có thể thay đổi danh sách quyền nhân viên ở tầng controller?|Chỉ ADMIN. Vai trò khác nhận FORBIDDEN ngay trong savePerms.
+133~bc01b734 Cấu hình quyền nhân viên được lưu bằng khóa nào?|Bản ghi AppSetting có k bằng staffPerms, phần giá trị ở trường v.
+134~c0040225 Nếu gửi một tên phân hệ lạ trong mảng staff, nó có được lưu không?|Không. Danh sách được lọc qua SECTIONS::contains trước khi tuần tự hóa JSON.
+127~e7bf7dcd Chưa có bản ghi phân quyền thì màn hình cấu hình nhận phạm vi mặc định nào?|staff nhận toàn bộ SECTIONS. Khi đã có cấu hình thì đọc danh sách từ JSON.
+134~c0040225 Bỏ khóa staff khi lưu có tác dụng giống chưa từng cấu hình không?|Không. Lần lưu này tạo danh sách rỗng, khác với mặc định toàn bộ khi chưa có bản ghi.
+StaffPermissionInterceptor:52~c56472b4 Bộ chặn quyền theo phân hệ xử lý riêng vai trò nào?|Chỉ kiểm tra STAFF. Các yêu cầu khác đi tiếp ở bộ chặn này và vẫn chịu các lớp kiểm soát khác.
+StaffPermissionInterceptor:58~64eddf04 Khi bắt buộc chấm công, dữ liệu nào xác nhận nhân viên đã có bản ghi trong ngày?|Truy vấn theo id nhân viên và ngày hiện tại tại Việt Nam. Hai nhóm URL được loại trừ ở điều kiện phía trên.
+StaffPermissionInterceptor:64~94d43823 Quyền nghiệp vụ được suy ra từ đường dẫn quản trị thế nào?|Tách URI theo dấu gạch chéo rồi tra SECTION bằng phần tử thứ tư, sau /api/admin/.
+#Quản trị nhân sự|AdminPlus.createStaff|UserRepo.save
+487~a190bacc Có tạo nhân viên mới với email đã thuộc một tài khoản khách không?|Không. Việc kiểm tra tồn tại theo email không giới hạn riêng vai trò nhân viên.
+490~c8ae91ad Khi tạo hồ sơ nhân viên, họ tên trống bị chặn ở tầng nào?|createStaff kiểm tra fullName null hoặc trống và báo lỗi trước khi tạo User.
+493~35f416cf Trường hợp nào bị chặn bởi điều kiện rawPassword?|Mật khẩu không có giá trị hoặc có ít hơn 6 ký tự.
+496~49e4a2b7 Nếu không truyền role, tài khoản mới khởi tạo với vai trò gì?|STAFF là giá trị mặc định lúc đọc request và khởi tạo biến role.
+507~1cc8e746 Tài khoản tạo qua createStaff có nhà cung cấp và trạng thái khóa ban đầu nào?|provider là LOCAL, locked là false.
+513~2851a53f Vì sao commissionRate khác monthlySalesTarget về kiểu chuyển đổi?|Tỉ lệ hoa hồng được đọc thành double để nhận phần thập phân, chỉ tiêu doanh số được đọc thành long.
+516~536e30f5 Cấu hình nào trên từng hồ sơ cho biết có tham gia phân đơn tự động?|autoAssignOrders, được đọc bằng Boolean.parseBoolean nếu có trường tương ứng.
+523~f86736fa Nhập hireDate sai định dạng có làm dừng lưu hồ sơ ở khối này không?|Ngoại lệ parse ngày bị bỏ qua và hàm tiếp tục đến users.save, nên ngày tuyển dụng có thể chưa được gán.
+#Tiếp nhận phiếu hỗ trợ|Support.create|TicketRepo.save
+24~6fb78ceb Danh sách phiếu cá nhân ưu tiên phiếu vừa tạo hay phiếu vừa cập nhật?|Sắp theo updatedAt giảm dần của đúng tài khoản, nên phản hồi mới cũng có thể đưa phiếu lên đầu.
+29~e0584dfa Điều kiện tối thiểu để mở một phiếu hỗ trợ là gì?|Tiêu đề có nội dung và phần mô tả sau trim dài ít nhất 10 ký tự.
+31~560740ca Không chọn category thì phiếu được phân loại thế nào?|Nếu category là null, controller gán “Khác”.
+32~eb404f8c Mã HT được tạo bằng cách nào và chỉ cách đó có đảm bảo duy nhất tuyệt đối không?|Ghép HT với phần sau của thời gian mili giây. Hai lần tạo rất gần nhau vẫn có thể sinh cùng giá trị.
+33~34a1356c Tin nhắn đầu tiên trong phiếu được đánh dấu là của ai?|Của khách, vì add nhận cờ staff bằng false và tên đầy đủ của người mở phiếu.
+35~a56d0f6f Thông báo vừa mở phiếu dẫn đến đâu?|Đường dẫn /support/tickets/ ghép với mã phiếu đã lưu.
+36~7a906156 Khi bộ phát sự kiện không được cung cấp, mở phiếu có bị dừng trước khi lưu không?|Không. Phiếu được lưu trước, việc phát TicketCreated chỉ diễn ra nếu events tồn tại.
+81~e42021d3 Người dùng thường mở một phiếu theo code phải đáp ứng điều kiện sở hữu nào?|Phiếu phải có user và id của chủ phiếu trùng với id người hiện tại.
+#Phản hồi và đóng phiếu|Support.staffReply|NotificationRepo.save
+46~e4be4ddf Khách muốn đóng phiếu có bắt buộc nhập thêm nội dung không?|Không. Nhánh CLOSED cập nhật trạng thái, thời gian rồi lưu và trả ngay trước kiểm tra nội dung.
+47~3bdce45e Khách chỉ đính kèm tệp mà không nhập chữ có vượt điều kiện kiểm tra phản hồi không?|Có nếu danh sách đính kèm có phần tử. Việc lọc đường dẫn hợp lệ diễn ra riêng trong add.
+48~dcbd9296 Phiếu đã được trả lời nhận thêm tin từ khách thì chuyển về trạng thái nào?|OPEN sau khi thêm tin vào chuỗi trao đổi.
+60~a08bc944 Nhân viên trả lời bằng mã HT hay id trong API quản trị?|Dùng id để tìm Ticket. Nhánh khách dùng code và kiểm tra quyền sở hữu.
+62~a409cb5d Khi nhân viên gửi nội dung hợp lệ mà không chỉ định trạng thái, phiếu chuyển sang gì?|ANSWERED và tin nhắn được gắn cờ nhân viên với tên tác giả có tiền tố CSKH.
+65~238df88c Gửi cả nội dung và trạng thái CLOSED thì trạng thái cuối cùng là gì?|CLOSED, do giá trị trạng thái được gán từ yêu cầu sau khối đặt ANSWERED.
+67~77d12333 Chỉ đổi trạng thái mà không nhập nội dung thì có phát TicketReplied không?|Không. Nhánh phát sự kiện đòi events có sẵn và nội dung khác trống.
+75~b4a03360 Hàm add nhận bảy tệp trong /uploads/ và một liên kết ngoài. Bao nhiêu tệp tối đa được gắn?|Tối đa năm đường dẫn bắt đầu bằng /uploads/ sau khi lọc giá trị null và liên kết không phù hợp.
+#Lịch gửi lại thông báo bot|BotHub.retryOutbox|BotOutboxJobRepo.findById
+227~e49beda7 Khi nhân viên chọn thử gửi lại, controller chuyển dữ liệu gì cho bộ điều phối?|Chuyển id công việc vào dispatcher.retryJob, không dựng nội dung tin nhắn mới tại controller.
+OmnichannelDispatcher:366~f2b222a7 Khi nào bộ quét tự động bỏ qua toàn bộ bước tìm việc đến hạn?|Khi pollingEnabled tắt hoặc không có outbox.
+OmnichannelDispatcher:368~b693ad3b Trong một lượt, hệ thống chọn bao nhiêu công việc và theo thứ tự nào?|Tối đa 50 việc PENDING có nextRetryAt không muộn hơn hiện tại, theo id tăng dần.
+OmnichannelDispatcher:379~d3c321ee Thử lại một công việc đã bị xóa thì bên gọi nhận gì?|Bản đồ có ok bằng false và thông báo không tìm thấy công việc theo id.
+OmnichannelDispatcher:381~edc14517 Trước khi thử lại thủ công một việc FAILED, hai trường nào được đặt lại?|status thành PENDING và attempts thành 0 trước khi gọi attemptOutboxJob.
+OmnichannelDispatcher:549~d939c0c5 Lỗi từ nhà cung cấp quá dài được ghi vào lastError thế nào?|Nội dung dài hơn 480 ký tự được cắt lấy 480 ký tự đầu.
+OmnichannelDispatcher:550~8570d65b Nếu còn lượt thử, thời gian chờ tương ứng với các lần thất bại có dãy nào?|10 giây, 30 giây rồi 120 giây. Các lần sau bị giới hạn ở phần tử cuối của dãy.
+OmnichannelDispatcher:551~94afbae3 Khi attempts đạt maxAttempts, việc có tiếp tục được bộ quét chọn không?|Không. Trạng thái chuyển FAILED và nextRetryAt được xóa, nên không còn là việc PENDING đến hạn.
+#Hội thoại trực tuyến|Chat.reply|ChatRepo.save
+19~cada1ccd Khi chưa có con trỏ tin nhắn, API poll dùng after bằng bao nhiêu?|Giá trị mặc định là 0.
+20~e6efdc3c Khách đã nhận tin id 45, gửi after bằng 45 thì có lấy lại tin 45 không?|Không. Truy vấn dùng id lớn hơn 45 trong cùng session, sắp tăng dần.
+26~2d362390 Hệ thống nhận biết tin nhắn đầu tiên của phiên thế nào?|Tra tin gần nhất theo session. Nếu kết quả null thì cờ first được bật.
+28~2b1108f7 Tin khách và tin quản trị được phân biệt trong ChatMessage bằng gì?|Cờ fromAdmin bằng false cho khách và true cho quản trị.
+46~0ab7ab01 Khi dựng danh sách hội thoại, bản ghi nào đại diện cho tin mới nhất của một phiên?|Tin có id lớn nhất trong session nhờ truy vấn sắp id giảm dần và lấy bản đầu.
+48~ec52c70b Vì sao tên khách không lấy từ tin cuối cùng của phiên?|Tin cuối có thể do nhân viên gửi. Hàm tìm tin đầu tiên có fromAdmin bằng false để lấy tên khách.
+57~d8ac6fe3 Nhân viên gửi chuỗi chỉ có dấu cách có tạo tin mới không?|Không. reply từ chối nội dung null hoặc isBlank trước khi tạo ChatMessage.
+59~73f132d7 Khi nhân viên trả lời, trường customerName trên chính tin nhắn được gán giá trị nào?|Tên đầy đủ của tài khoản đang đăng nhập. fromAdmin bằng true cho biết đây là người trả lời phía quản trị.
+@Thịnh
+#Biên tập và xuất bản báo|Journal.adminCreate|JournalArticleRepo.save
+102~35065c7b Một tiêu đề chỉ có khoảng trắng có lưu thành bản nháp được không?|Không. adminCreate kiểm tra tiêu đề trước khi đi vào phần xử lý trạng thái xuất bản.
+131~c9757af4 Tiêu đề dài 221 ký tự sau khi bỏ khoảng trắng đầu cuối có hợp lệ không?|Không. applyReq giới hạn tiêu đề ở 220 ký tự sau trim.
+132~4dfc7329 Để trống số báo và truyền số 0 có tác dụng giống nhau không?|Không. null được phép, còn số nhỏ hơn 1 bị từ chối.
+135~b02022ca Nếu gửi chuyên mục lạ thì bài được xếp vào nhóm nào?|Sau chuẩn hóa, chuyên mục ngoài tập cho phép được đổi thành REVIEW.
+140~d7e6b061 Bài không ghi tên tác giả được ghi nhận dưới tên nào?|Ban biên tập ARES nếu authorName thiếu hoặc trống.
+143~b906341e Muốn lưu nháp, để published bằng null đã đủ chưa?|Chưa. null được hiểu là xuất bản, nên phải truyền false để lưu nháp.
+144~5238d604 Nội dung rỗng có được chấp nhận nếu bài chưa xuất bản không?|Có thể nếu các trường khác hợp lệ. Điều kiện nội dung không trống chỉ áp dụng khi published là true.
+160~ebda8171 Đã có slug xe-co và xe-co-2, slug trùng tiếp theo sẽ ra sao?|Vòng lặp bắt đầu hậu tố từ 2 và tăng đến khi không trùng, nên chọn xe-co-3 nếu chưa có.
+#Đọc báo và bình luận|Journal.addComment|JournalCommentRepo.save
+29~92e4c0ea Bài mới đăng bình thường có nhất thiết đứng trước bài cũ nổi bật không?|Không. Danh sách bài đã xuất bản ưu tiên featured giảm dần, sau đó mới đến createdAt giảm dần.
+31~5894364f Từ khóa chỉ nằm trong thân bài có được tìm thấy bằng bộ lọc q hiện tại không?|Không nếu thiếu trong cả tiêu đề và đoạn trích. Hai trường này được ghép lại để tìm.
+40~d040486c Vì sao thao tác đọc chi tiết bài báo có thể tạo câu lệnh ghi dữ liệu?|getBySlug tăng viewsCount rồi gọi articles.save(a).
+44~86225639 Cách nào tránh đề xuất lại chính bài người dùng đang đọc?|Loại phần tử có id giống id bài hiện tại trước khi chọn bài tiếp theo.
+55~dd148acf Có thể dùng riêng likesCount để kết luận bao nhiêu tài khoản khác nhau đã thích bài không?|Không. Hàm tăng bộ đếm mỗi lần xử lý, không đếm tập tài khoản phân biệt tại đây.
+67~ae6e5828 Bình luận chỉ gồm dấu cách có tạo bản ghi mới không?|Không. Nội dung null hoặc isBlank bị từ chối.
+69~ac187959 Bình luận liên kết với bài và tác giả bằng những dữ liệu nào?|articleId lấy từ bài, userId và authorName lấy từ tài khoản hiện tại.
+77~a8292544 Vì sao biết đúng slug của một bản nháp vẫn không thể bình luận qua luồng độc giả?|addComment gọi publishedArticle, hàm này chỉ cho qua bản ghi published.
+#Thêm xe vào garage|Garage.addItem|GarageItemRepo.save
+43~a939b048 Có nhất thiết phải chọn sản phẩm của cửa hàng để tự thêm xe vào garage không?|Không. Khi productId trống, người dùng có thể khai báo trực tiếp tiêu đề và thông tin xe.
+47~5964584a Nếu nhập tiêu đề riêng cho một sản phẩm đã có tên, trường nào được ưu tiên?|Ưu tiên tiêu đề hợp lệ từ yêu cầu, sau đó mới dùng tên sản phẩm.
+48~0fcc355f Nếu không có tiêu đề riêng và cũng không xác định được sản phẩm thì sao?|item.title là null nên controller báo lỗi, không lưu một mẫu thiếu tên.
+51~cb165a70 Nhập tình trạng ngoài VALID_GRADES thì xe nhận mức nào?|Mức mặc định MINT_SEALED.
+53~1936faa6 Không khai báo kệ trưng bày thì tên kệ mặc định là gì?|Kệ chính, qua hàm notBlank.
+54~e112a961 Giá mua khai báo bằng 0 nhưng giá sản phẩm là 450.000 thì ghi nhận mức nào?|450.000 do hàm ưu tiên giá mua dương rồi mới lấy giá của sản phẩm.
+55~538dc810 Mẫu tự nhập có giá mua 220.000, không có giá ước tính và không liên kết sản phẩm. Giá trị ước tính bằng bao nhiêu?|220.000 vì nhánh cuối lấy item.purchasePrice và chặn giá trị âm.
+57~e15cfd5d Nếu thiếu ảnh tự nhập nhưng sản phẩm có nhiều ảnh, ảnh nào được lấy?|Ảnh đầu tiên của sản phẩm. Nếu cũng không có ảnh sản phẩm thì dùng chuỗi rỗng.
+#Nhập garage từ đơn hàng|Garage.importFromOrders|GarageItemRepo.existsByUserIdAndOrderCodeAndProductId
+125~fcb4ec57 Đơn RETURNED từng thanh toán đủ có được nhập vào garage tự động không?|Không. CANCELLED và RETURNED bị bỏ qua trước khi xét điều kiện thanh toán.
+126~e12ab2a7 Đơn chưa COMPLETED nhưng đã PAID có thể được nhập không?|Có nếu chưa bị hủy hay trả và dòng hàng hợp lệ. Hàm chỉ bỏ qua khi cả hai điều kiện đều không đạt.
+128~aec7abf7 Dòng hàng không có productId được xử lý thế nào?|Bỏ qua vì không có mã sản phẩm để đối chiếu khi nhập.
+129~74d14c1e Lần nhập thứ hai tránh tạo lặp xe bằng tổ hợp nào?|userId, orderCode và productId được kiểm tra cùng nhau trước khi tạo GarageItem.
+129~74d14c1e Hai biến thể khác nhau cùng productId trên cùng đơn có được phân biệt bởi kiểm tra trùng không?|Không. Khóa tra cứu ở bước này không bao gồm variantId.
+135~c60e0b57 Sau khi sản phẩm đổi tên, tiêu đề của mẫu nhập từ đơn cũ lấy từ đâu?|Từ it.productName đã ghi trên dòng đơn hàng.
+142~f6a5a9e9 Ngày sở hữu lấy theo ngày nhập garage hay ngày đặt hàng?|Ưu tiên ngày tạo đơn. Nếu createdAt trống mới lấy ngày hiện tại.
+156~484eb9f5 Khi chia sẻ showroom, điều gì khiến slug hợp lệ vẫn có thể báo không tìm thấy?|Chủ sở hữu phải bật garagePublic và tài khoản không bị khóa.
+#Đăng tin trao đổi|Trade.create|TradeListingRepo.save
+84~56559b30 Có thể dùng dữ liệu xe của tài khoản khác làm nguồn điền tự động cho tin không?|Tra cứu GarageItem lọc theo id người hiện tại. Mẫu của người khác không được dùng để lấy thông tin.
+85~53634da4 Khi tiêu đề tự nhập khác tên trên kệ, tin đăng sử dụng tên nào?|Ưu tiên title tự nhập đã trim rồi mới lấy gi.title nếu cần.
+90~f50204be Nếu không lấy được GarageItem, trường garageItemId có chắc bị xóa không?|Không. Nhánh dự phòng vẫn gán r.garageItemId(). Cần phân biệt giá trị id được lưu với dữ liệu đã kiểm tra quyền.
+94~61b3d749 Loại giao dịch ngoài danh sách cho phép được thay bằng gì?|TRADE sau khi kiểm tra giá trị đã đổi sang chữ hoa.
+97~579ffc39 Giá đề nghị âm được chuẩn hóa thế nào?|Math.max giữa 0 và askingPrice đưa giá âm về 0.
+99~792a79f3 Nếu cả yêu cầu lẫn garage đều không cung cấp ảnh, hệ thống dùng đường dẫn nào?|/images/logo-mark.png khi không có ảnh yêu cầu và cũng không có đối tượng garage để lấy ảnh.
+102~060f8b98 Vì sao tin của nhân viên xuất hiện sớm hơn tin của khách thông thường?|ADMIN và STAFF được gán APPROVED ngay. Người dùng thường nhận PENDING_REVIEW.
+103~6847b886 Nhãn kiểm định ban đầu nào chỉ được gắn cho tin do nhóm nhân viên đăng?|verifiedGrade nhận ARES Staff Verified khi isStaff đúng.
+#Đề nghị mua và đổi xe|Trade.respondOffer|TradeOfferRepo.save
+114~a688c8ca Có thể tạo đề nghị ngay khi tin đang chờ duyệt không?|Không. makeOffer yêu cầu trạng thái APPROVED.
+115~965105b5 Người bán muốn tự gửi đề nghị cho chính mình có được phép không?|Không. Hàm so id người bán và người đề nghị rồi từ chối khi trùng.
+116~e7f042d4 Nếu bỏ trống tên món đổi và số tiền bù bằng 0, đề nghị có hợp lệ không?|Không. Phải có tên món đề nghị hoặc tiền bù dương.
+148~68342508 Khi người bán tồn tại, ai có quyền xử lý đề nghị?|Chủ tin hoặc ADMIN. Vai trò STAFF riêng lẻ không thay thế quyền chủ tin trong điều kiện này.
+152~4ed8553d Chấp nhận đề nghị làm thay đổi trạng thái bản thân đề nghị thế nào?|Gán ACCEPTED rồi lưu TradeOffer.
+154~24183b95 Cùng hành động ACCEPT nhưng khi nào tin chuyển TRADED, khi nào chuyển SOLD?|Loại TRADE chuyển TRADED, các loại khác trong nhánh này chuyển SOLD.
+158~300a15bd Những đề nghị còn lại của tin bị xử lý ra sao sau khi chọn người mua?|Chỉ đề nghị khác còn PENDING bị đổi sang DECLINED rồi lưu lại.
+173~40fa7e50 Nếu action không khớp ACCEPT thì kết quả hiện tại của nhánh else là gì?|Đề nghị chuyển DECLINED. Nhánh đó không thực hiện bước chốt tin bán.
+#Cấu hình xe RC|RcBuilder.saveBuild|RcCustomBuildRepo.save
+72~e2868df9 Vì sao trước khi lưu cấu hình phải tính lại bằng computeBuild?|Backend dùng kết quả tính để kiểm tra linh kiện và lấy giá cuối, giảm giá, tốc độ cùng thông tin tương thích.
+73~f9005e79 Nếu các mã đã chọn đều không tạo ra phần tử trong items thì có thể lưu không?|Không. Cấu hình phải có ít nhất một linh kiện tính được.
+74~01abcdc5 Tiêu đề cấu hình được tạo thế nào nếu khách để trống?|Ghép “Cấu hình RC của ” với họ tên tài khoản hiện tại.
+77~23c0132c Mã chia sẻ RCB được định dạng thế nào?|Tiền tố RCB- ghép sáu ký tự viết hoa đầu tiên của UUID đã bỏ dấu gạch nối.
+86~1424cf06 Trường totalPrice được lấy từ giá gốc hay giá đã giảm?|Lấy finalPrice tính ở backend và chuyển thành long. Mức giảm lưu riêng ở bundleDiscount.
+91~d87f6567 Người dùng không truyền isPublic thì mặc định cấu hình có công khai không?|Có. Biểu thức trả true nếu trường này null hoặc có giá trị true.
+129~5c32277d Chênh lệch mức giảm giữa 2, 3 và 4 linh kiện được tính thế nào?|Hai món chưa có giảm, ba món giảm 5%, từ bốn món giảm 8%.
+130~abece81d Bốn linh kiện hợp lệ tổng 2.000.000 được giảm bao nhiêu và còn trả bao nhiêu?|Giảm 160.000 sau làm tròn, finalPrice còn 1.840.000.
+#Đặt và xử lý lịch xưởng|Workshop.book|WorkshopBookingRepo.save
+53~5dd26280 Khách không có phiên đăng nhập có thể đặt lịch theo logic book không?|Có nếu cung cấp đủ thông tin. Current.userOrNull cho phép không có tài khoản, userId khi đó là null.
+54~95f6ffab Nếu khách đã đăng nhập và nhập tên liên hệ khác tên tài khoản, hàm chọn tên nào?|Tên khách gửi lên sau trim được ưu tiên, chỉ dùng tên tài khoản khi thiếu tên trong yêu cầu.
+57~4dbc80dd Đã có số điện thoại và họ tên nhưng chưa nhập modelName thì có lưu lịch không?|Không. Tên mẫu xe vẫn là trường bắt buộc.
+59~7df10ec2 Phân biệt trường hợp không có serviceType và có mã không khớp dịch vụ.|Giá trị null được thay bằng MAINTENANCE. Nếu không tra được mã trong danh sách thì lấy dịch vụ đầu tiên.
+63~5489dd7b Mã lịch hẹn có cấu trúc nào giúp nhận biết ngày tạo?|WS- ghép ngày dạng yyyyMMdd, dấu gạch nối và bốn ký tự đầu viết hoa của UUID.
+69~26dc060b Khi không chọn ngày và khung giờ, hệ thống đề nghị lịch nào?|Ngày kế tiếp và khung 09:00 đến 11:30.
+73~daf24f9c Vì sao lúc mới tạo, finalCost bằng estimatedCost?|Mức dự tính lấy theo giá dịch vụ và được chép sang finalCost để làm giá trị ban đầu.
+100~ee437de5 Kỹ thuật viên gửi chi phí cuối âm có làm giá hiện tại thành số âm không?|Không. Chỉ khi finalCost khác null và không âm thì trường này mới được cập nhật.
+#Nhiệm vụ cộng đồng|Community.claimMission|MissionClaimRepo.save
+120~69885f3c Vì sao không thể dùng số điểm do trình duyệt tự khai làm phần thưởng?|Controller tính danh sách nhiệm vụ từ dữ liệu tài khoản rồi lấy thông tin thưởng của mục tìm được.
+122~829e1a7b Gửi mã nhiệm vụ chữ thường có khớp mã lưu bằng chữ hoa không?|Có. Hàm tra bằng equalsIgnoreCase và báo không tìm thấy nếu không có kết quả.
+125~5ec440a7 Một nhiệm vụ đã nhận thưởng nhưng vẫn đủ điều kiện hoàn thành có nhận lại được không?|Không. claimed được kiểm tra trước completed và chặn lần nhận lặp.
+126~e3e53297 Chưa đủ tiến độ có tạo bản ghi MissionClaim không?|Không. completed phải là true trước khi tạo bản ghi nhận thưởng.
+131~b6df83db Hệ thống giữ bằng chứng gì trên MissionClaim ngoài id người dùng?|Mã nhiệm vụ, điểm thưởng và tên huy hiệu của lần nhận.
+137~91658676 Người dùng có 1.900 điểm nhận thêm 150 thì hạng mới là gì?|2.050 điểm đạt hạng Vàng theo computeTier, được tính lại sau khi cộng điểm.
+142~80194cfb Vì sao ngoài cập nhật User còn tạo PointTx?|Để có lịch sử tăng điểm, với delta bằng số thưởng và lý do gắn với tên nhiệm vụ.
+153~cde7fa0b Chỉ bật cờ công khai mà slug trống đã hoàn thành điều kiện showroom công khai chưa?|Chưa. garagePublic phải là true và garageSlug phải khác null, không trống.
+#Điểm danh và quà tặng|Engage.checkin|PointRepo.save
+91~3f9a1c45 Điểm danh hai lần cùng ngày dẫn tới điều gì ở lần thứ hai?|Khi lastCheckin bằng hôm nay, hàm từ chối trước khi tăng chuỗi và điểm.
+92~c25b1ef9 Lần gần nhất cách hai ngày và chuỗi cũ là 6. Điểm danh hôm nay được tính ngày thứ mấy?|Ngày thứ nhất vì chỉ khi lần trước là hôm qua thì chuỗi mới nối tiếp.
+93~a03f1c43 Chuỗi ngày thứ tám quay về ô thưởng nào trong mảng?|Ô đầu tiên do (8 − 1) chia dư 7 bằng 0, nhận 10 điểm.
+30~ec999433 Nếu điểm danh đủ bảy ngày liên tiếp từ đầu chuỗi thì tổng điểm là bao nhiêu?|145 điểm, cộng lần lượt 10, 10, 15, 15, 20, 25 và 50.
+100~e0e9e027 Vì sao đã điểm danh hôm nay vẫn có thể còn lượt quay?|Vòng quay kiểm tra lastSpin, còn điểm danh dùng lastCheckin. Đây là hai mốc riêng.
+111~f1f0f737 Voucher cá nhân do personalPromo tạo có giới hạn và khả năng hiển thị nào?|usageLimit bằng 1 và isPublic bằng false.
+126~d91b98b5 Vì sao có sinh nhật đúng tháng vẫn có thể không nhận được quà lần nữa?|birthdayYearClaimed được so với năm hiện tại để chặn nhận trùng năm.
+127~fef07507 Phần thưởng điểm sinh nhật cho tài khoản hạng Đồng khác hạng Vàng thế nào?|Hạng Đồng hoặc chưa có hạng nhận 200 điểm. Các hạng khác gồm Vàng nhận 300.

@@ -5,20 +5,17 @@ import html
 import json
 import re
 import subprocess
-import sys
+from code_map import snapshot
 from pathlib import Path
 
 from learning_teams import MEMBERS
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--source", type=Path, required=True)
-parser.add_argument("--reuse-index", action="store_true", help="Reuse the existing HTML inventory")
 args = parser.parse_args()
 root = args.source.resolve()
 target = Path(__file__).resolve().parent
-if not args.reuse_index:
-    subprocess.run([sys.executable, root / "scripts/build_project_map.py"], cwd=root, check=True)
-original = (root / "docs/carshowroom-project-map.html").read_text(encoding="utf-8")
+original, graph = snapshot(root)
 inventory = re.search(r'(<script id="project-data" type="application/json">)(.*?)(</script>)', original, re.S)
 data = json.loads(inventory[2])
 entry_groups = {"Khách hàng", "Quản trị"}
@@ -43,14 +40,12 @@ for row in entries:
     counts[member] += 1
     for file in [row["file"], *row["links"]]:
         references[file].add(member)
-    for api in row["apis"]:
-        normalized = re.sub(r"\$\{[^}]+\}", "{}", api.split("?", 1)[0]).rstrip("/")
-        api_owners["/api" + normalized].add(member)
+    for api in row["ids"]:
+        api_owners[api].add(member)
 
 for row in data["rows"]:
     if row["group"] == "API":
-        normalized = re.sub(r"\{[^}]+\}", "{}", row["route"]).rstrip("/")
-        related = api_owners.get(normalized, set())
+        related = api_owners.get(row["api"], set())
     else:
         related = references.get(row["file"], set())
     row["relatedOwners"] = [member for member in MEMBERS if member in related]
@@ -328,6 +323,10 @@ output = output.replace("link.href = '../' + file.split", """if (location.protoc
     return node('span', link.textContent, 'file-primary');
   }
   link.href = '../' + file.split""", 1)
+from code_ui import embed
+from question_bank import compile_bank
+graph["exam"] = compile_bank(root,graph)
+output = embed(output, graph, target)
 (target / "index.html").write_text(output, encoding="utf-8")
 print(f"{app:,} application lines; {total:,} total measured lines; {len(files)} files")
 print("Team counts:", json.dumps(dict(counts), ensure_ascii=True))
